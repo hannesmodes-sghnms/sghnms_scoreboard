@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "kind": "pilot-candidate",
-  "sourceRevision": "5a12453ef6ae639b8743bb54ffd466b704b116d3",
-  "offlineVersion": "0c003a42790faebf0ab935103a5e57cbcbc16f83f0cc05190c845ff52b2ed215",
+  "sourceRevision": "f9ade63ae27ebd7b77b90e1931bb2d59437b7815",
+  "offlineVersion": "962ba92e53f7122de7cea9e1340980bbb417e028d819a29ecf8153cec563f6ba",
   "logoSourceCommit": "6a13ec37b59a9399ebbd9d5964dda2b32c720da0",
   "pdfjsVersion": "6.5.438",
   "fontSha256": "bc67cf1c852c6d4ffbb7bc8fb4cd702d293ee49bda3de12c94e3635d80a4d55b",
@@ -1528,8 +1528,8 @@
     },
     {
       "path": "anzeigetafel/js/app.mjs",
-      "bytes": 46930,
-      "sha256": "0dd66c0ce40f7ff81a869e090bfc1f00db16fdfcc69fe7f136d1884f8075a00a"
+      "bytes": 46945,
+      "sha256": "c1e552314d860aa18b1f59d6847c12504a3e9c1b03106e770dea9364889cb09a"
     },
     {
       "path": "anzeigetafel/js/goal-animation.mjs",
@@ -1543,8 +1543,8 @@
     },
     {
       "path": "anzeigetafel/js/match-provider.mjs",
-      "bytes": 3236,
-      "sha256": "30ef8c72dabd9f73856c28b50ffb178c0dac7120b3fd89772cf930eb65f9dce0"
+      "bytes": 3470,
+      "sha256": "be0009292e0712deedde8ff037d88058af05938ff4e4a5876111636bea3b0e99"
     },
     {
       "path": "anzeigetafel/js/media-store.mjs",
@@ -1553,8 +1553,8 @@
     },
     {
       "path": "anzeigetafel/js/offline.mjs",
-      "bytes": 3373,
-      "sha256": "27b942c7c9b2809b1df4344d4db04d3253ab556e404f61c1c89cc0104442a8e3"
+      "bytes": 3748,
+      "sha256": "ce10844b3555bf9469d009715d5581175a953b6ad3ac48f9782eeede65455663"
     },
     {
       "path": "anzeigetafel/js/pdf-import.mjs",
@@ -1578,8 +1578,8 @@
     },
     {
       "path": "anzeigetafel/offline-worker.js",
-      "bytes": 42343,
-      "sha256": "b5485ef5ddbf1df0d67cd933bd0199af58f39c03a2f67820dbe0ce49e8b83910"
+      "bytes": 42593,
+      "sha256": "d103cdf6e858b900fdf594935e03036b34447a413d9ad3723e6a754b7d584ba4"
     },
     {
       "path": "anzeigetafel/data/scoreboard-fixtures.json",

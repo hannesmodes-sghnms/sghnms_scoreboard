@@ -25,7 +25,14 @@ export async function setupOffline(status){
         registration=await sw.getRegistration(scope.href)||registration;
         if(registration.waiting){status('Update bereit. Nach allen Spielen alle Anzeigetafel-Fenster schließen und erneut öffnen.');return;}
         if(controller!==sw.controller){again=true;return;}
-        if(result?.ready){attempts=0;status('Offline-Paket vollständig · '+result.version.slice(0,12));return;}
+        if(result?.ready){
+          // A controller can briefly lag behind registration activation. Do not
+          // report readiness for a version that no longer owns the registration.
+          if(registration.active&&registration.active!==controller){
+            status('Versionswechsel: alle Anzeigetafel-Fenster schließen und online erneut öffnen.');return;
+          }
+          attempts=0;status('Offline-Paket vollständig · '+result.version.slice(0,12));return;
+        }
         if(!result&&attempts++<3){status('Offline-Paket wird geprüft …');retry=setTimeout(()=>void refresh(),1000);return;}
         status('Offline-Paket nicht vollständig; vor Spielbeginn online prüfen.');
       }catch(e){status('Offline-Paket nicht vorbereitet: '+e.message);}

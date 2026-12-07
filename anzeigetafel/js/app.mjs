@@ -2,7 +2,7 @@
 import {resolveSession,acquireController,validMessage} from './session.mjs';
 import {httpsLogoUrl} from './logo-override.mjs';
 import {validateSponsorPlaylist, sponsorPreferences, displayModeFor,ownTeamId,slidesForTeam} from './sponsor-player.mjs';
-import {berlinToday,venueKey,fixturesFor,canSelect,displayName,clubLogo,fetchFixtureSnapshot} from './match-provider.mjs';
+import {berlinToday,venueKey,fixturesFor,canSelect,displayName,fixtureLabel,clubLogo,fetchFixtureSnapshot} from './match-provider.mjs';
 import {readMedia,writeMedia,validateMedia,MAX_FILES,MAX_BYTES} from './media-store.mjs';
 import {isPdf,rasterizePdf,MAX_PDF_PAGES} from './pdf-import.mjs';
 import {setupOffline} from './offline.mjs';
@@ -580,7 +580,7 @@ function populateFixtures(){
   select.replaceChildren(new Option('Manuelles Spiel',''));
   if(!fixtureSnapshot)return;
   for(const m of fixturesFor(fixtureSnapshot,{date:$('fixture-date').value,venue:$('fixture-venue').value,homeOnly:$('fixture-home-only').checked})){
-    const blocked=!canSelect(m), option=new Option((m.localTime||'Zeit offen')+' · '+displayName(m,'home')+' – '+displayName(m,'away')+(blocked?' (nicht auswählbar)':''),m.matchId);
+    const blocked=!canSelect(m), option=new Option((m.localTime||'Zeit offen')+' · '+fixtureLabel(m,'home')+' – '+fixtureLabel(m,'away')+(blocked?' (nicht auswählbar)':''),m.matchId);
     option.disabled=blocked;select.add(option);
   }
   if(old&&[...select.options].some(o=>o.value===old&&!o.disabled))select.value=old;

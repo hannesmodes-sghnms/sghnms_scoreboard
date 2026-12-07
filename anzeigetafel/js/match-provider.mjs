@@ -25,8 +25,13 @@ export function fixturesFor(payload,{date=berlinToday(),venue='all',homeOnly=tru
 export function canSelect(m){
   return !!m && !!m.home?.name && !!m.away?.name && !['cancelled','postponed','finished','live'].some(k=>m.status?.[k]===true);
 }
+// The board shows the official fixture team name, never an internal SG team alias.
 export function displayName(m,side){
-  const n=m[side]?.name|| (side==='home'?'Heim':'Gast');
+  return m[side]?.name|| (side==='home'?'Heim':'Gast');
+}
+// Keep the alias in the match picker to distinguish our age groups and squads.
+export function fixtureLabel(m,side){
+  const n=displayName(m,side);
   return m.ownSide===side&&m.sgTeamLabel&&!n.toLocaleLowerCase('de-DE').endsWith(m.sgTeamLabel.toLocaleLowerCase('de-DE'))?n+' · '+m.sgTeamLabel:n;
 }
 export function clubLogo(manifest,clubId){
