@@ -1,10 +1,8 @@
 
-import {resolveSession,acquireController,validMessage} from './session.mjs';
+import {resolveSession,acquireController,validMessage,shouldOpenNewGame} from './session.mjs';
 import {httpsLogoUrl} from './logo-override.mjs';
 import {validateSponsorPlaylist, sponsorPreferences, displayModeFor,ownTeamId,slidesForTeam,createSponsorImagePlayer} from './sponsor-player.mjs';
-import {berlinToday,venueKey,fixturesFor,canSelect,displayName,fixtureLabel,clubLogo,fetchFixtureSnapshot} from './match-provider.mjs';
-import {readMedia,writeMedia,validateMedia,MAX_FILES,MAX_BYTES} from './media-store.mjs';
-import {isPdf,rasterizePdf,MAX_PDF_PAGES} from './pdf-import.mjs';
+import {berlinToday,venuesFor,fixturesFor,canSelect,displayName,fixtureLabel,clubLogo,fetchFixtureSnapshot} from './match-provider.mjs';
 import {setupOffline} from './offline.mjs';
 import {isHomeGoal,createGoalAnimation} from './goal-animation.mjs';
 const gate=document.getElementById('session-gate');
@@ -43,96 +41,34 @@ const fmt = (ms, dn) => {
 };
 const bc = window.BroadcastChannel ? new BroadcastChannel(keys.channel) : null;
 
-/* Shared, read-only standard playlist plus session-local additional media. */
-let standardSlides=[], teamSlides=[], manualSponsorFiles=[], sponsorFiles=[], sponsorIndex=0;
-let sponsorTimer=null, sponsorUrl=null, sponsorVersion=0, sponsorSignature='', standardLoad=null;
-let sponsorSound=false, sponsorDuckTimer=null;
+/* Central, read-only sponsor playlist, with optional team-specific slides. */
+let standardSlides=[], teamSlides=[], sponsorFiles=[], sponsorIndex=0;
+let sponsorTimer=null, sponsorVersion=0, sponsorSignature='', standardLoad=null;
 const sponsorImages=isD?createSponsorImagePlayer([$('sponsor-image'),$('sponsor-image-next')]):null;
 let sgGoalLogo='';
 const goalAnimation=isD?createGoalAnimation({stage:$('sponsor-stage'),overlay:$('goal-overlay'),logo:$('goal-logo')}):null;
 function playGoal(event){if(isD&&!S.to&&S.ph!==1&&S.ph!==4&&sponsorPreferences(S.sponsor).mode!=='scoreboard')goalAnimation.play(event,sgGoalLogo);}
 if(isD)void fetch(new URL('./data/club-logos.json',location.href),{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(m=>{sgGoalLogo=clubLogo(m,'1yrb3n9');}).catch(()=>{});
-function sponsorSend(data) {
-  if(dw&&!dw.closed){try{dw.postMessage(envelope({hbSponsor:data}),location.origin);}catch(e){$('sponsor-status').textContent='Übertragung fehlgeschlagen: '+e.message;}}
-}
+// Migrate the old enable/audio flags without changing the saved display mode or interval.
+function centralSponsorSettings(value){return {...sponsorPreferences(value),enabled:true,sound:false};}
 function updateSponsorSettings(){
-  const cfg=sponsorPreferences({enabled:$('sponsor-standard').checked,seconds:Number($('sponsor-seconds').value),sound:$('sponsor-sound').checked,mode:$('display-mode').value});
-  S.sponsor=cfg; $('sponsor-seconds').value=cfg.seconds; save();
-}
-function sponsorUpdate(){updateSponsorSettings(); sponsorSend({type:'playlist',files:manualSponsorFiles}); sponsorList();}
-let mediaWrites=Promise.resolve(), mediaReadVersion=0;
-function persistSponsorMedia(){
-  const snapshot=[...manualSponsorFiles],status=$('media-storage-status');
-  status.textContent='Zusätzliche Medien werden lokal gespeichert …';
-  const save=mediaWrites.catch(()=>{}).then(()=>writeMedia(keys.id,snapshot));
-  mediaWrites=save;
-  save.then(()=>{if(mediaWrites!==save)return;status.textContent='Zusätzliche Medien lokal gespeichert.';bc?.postMessage(envelope({sponsorMediaChanged:true}));},e=>{if(mediaWrites===save)status.textContent='NICHT dauerhaft gespeichert: '+e.message;});
-}
-async function restoreSponsorMedia(){
-  const version=++mediaReadVersion;
-  try{const files=await readMedia(keys.id);if(version!==mediaReadVersion)return;manualSponsorFiles=files;if(isD)sponsorQueue(true);else{sponsorList();$('media-storage-status').textContent=files.length?'Zusätzliche Medien wiederhergestellt.':'Keine zusätzlichen gespeicherten Medien.';}}
-  catch(e){if(!isD)$('media-storage-status').textContent='Medienspeicher nicht verfügbar: '+e.message;}
-}
-if(isD&&bc)bc.addEventListener('message',e=>{if(accept(e.data)&&e.data.sponsorMediaChanged===true)void restoreSponsorMedia();});
-function sponsorSoundChanged(){updateSponsorSettings();}
-function sponsorUnlockAudio(event){
-  event.stopPropagation(); if(!sponsorPreferences(S.sponsor).sound)return;
-  const v=$('sponsor-video');v.muted=false;v.play().then(()=>{$('sponsor-audio-unlock').style.display='none';sponsorStatus('Videoton aktiviert.');}).catch(()=>{v.muted=true;sponsorStatus('Videoton konnte nicht aktiviert werden.');});
-}
-let sponsorImporting=false;
-async function sponsorAdd(input){
-  if(sponsorImporting)return;
-  const incoming=Array.from(input.files);input.value='';if(!incoming.length)return;
-  sponsorImporting=true;input.disabled=true;
-  const status=$('sponsor-import-status');const next=[...manualSponsorFiles];
-  try{
-    for(const f of incoming){
-      if(isPdf(f)){
-        const slides=await rasterizePdf(f,{maxPages:Math.min(MAX_PDF_PAGES,MAX_FILES-next.length),maxBytes:MAX_BYTES-next.reduce((n,x)=>n+x.size,0),progress:(n,total)=>{status.textContent=f.name+': Seite '+n+' von '+total+' wird gerendert …';}});
-        next.push(...slides);
-      }else if(/^(image|video)\//.test(f.type))next.push(f);
-      else throw Error('Nicht unterstütztes Format: '+f.name);
-      validateMedia(next);
-    }
-    manualSponsorFiles=next;sponsorUpdate();persistSponsorMedia();
-    status.textContent='Import abgeschlossen. PDF-Seiten sind lokale Bildfolien.';
-  }catch(e){status.textContent='Import nicht übernommen: '+e.message;}
-  finally{sponsorImporting=false;input.disabled=false;}
+  const cfg=centralSponsorSettings({seconds:Number($('sponsor-seconds').value),mode:$('display-mode').value});
+  S.sponsor=cfg;$('sponsor-seconds').value=cfg.seconds;save();
 }
 function sponsorList(){
-  const box=$('sponsor-list');box.replaceChildren();
-  const head=document.createElement('div');head.className='sponsor-help';head.textContent=standardSlides.length?standardSlides.length+' zentrale SG-Sponsorenfolien · Teamsponsoren: '+teamSlides.filter(x=>x.teamIds.includes(S.ownTeamId)).length+' · zusätzliche Medien: '+manualSponsorFiles.length:'Standardplaylist wird geladen / ist nicht verfügbar.';box.append(head);
-  manualSponsorFiles.forEach((file,i)=>{
-    const row=document.createElement('div');row.className='sponsor-item';
-    const label=document.createElement('span');label.textContent=(i+1)+'. '+file.name;row.append(label);
-    for(const [txt,title,fn] of [['↑','Nach oben',()=>sponsorMove(i,-1)],['↓','Nach unten',()=>sponsorMove(i,1)],['✕','Entfernen',()=>sponsorRemove(i)]]){
-      const b=document.createElement('button');b.type='button';b.textContent=txt;b.title=title;b.setAttribute('aria-label',title+' '+file.name);b.onclick=fn;row.append(b);
-    }box.append(row);
-  });
+  $('sponsor-list').textContent=standardSlides.length?standardSlides.length+' zentrale SG-Sponsorenfolien · Teamsponsoren: '+teamSlides.filter(x=>x.teamIds.includes(S.ownTeamId)).length:'Zentrale SG-Playlist wird geladen / ist nicht verfügbar.';
 }
-function sponsorMove(i,d){if(sponsorImporting)return;const j=i+d;if(j<0||j>=manualSponsorFiles.length)return;[manualSponsorFiles[i],manualSponsorFiles[j]]=[manualSponsorFiles[j],manualSponsorFiles[i]];sponsorUpdate();persistSponsorMedia();}
-function sponsorRemove(i){if(sponsorImporting)return;manualSponsorFiles.splice(i,1);sponsorUpdate();persistSponsorMedia();}
-function sponsorClear(){if(sponsorImporting)return;manualSponsorFiles=[];sponsorUpdate();persistSponsorMedia();$('sponsor-status').textContent='Zusätzliche Medien entfernt; Standardplaylist bleibt erhalten.';}
-function sponsorNext(){if(bc)bc.postMessage(envelope({sponsorNext:true}));else sponsorSend({type:'next'});}
+function sponsorNext(){
+  if(bc)bc.postMessage(envelope({sponsorNext:true}));
+  else if(dw&&!dw.closed)dw.postMessage(envelope({sponsorNext:true}),location.origin);
+}
 function sponsorStatus(text){try{if(window.opener)window.opener.postMessage(envelope({hbSponsorStatus:text}),location.origin);}catch(e){}}
-function sponsorResetVideo(){
-  clearTimeout(sponsorDuckTimer);
-  const video=$('sponsor-video');video.onended=null;video.onerror=null;
-  if(video.hasAttribute('src')){video.pause();video.removeAttribute('src');video.load();}
-  video.volume=1;
-  $('sponsor-audio-unlock').style.display='none';
-  if(sponsorUrl){URL.revokeObjectURL(sponsorUrl);sponsorUrl=null;}
-  for(const id of ['sponsor-video','sponsor-canvas'])$(id).style.display='none';
-}
 function sponsorAdvance(){if(!sponsorFiles.length)return;sponsorIndex=(sponsorIndex+1)%sponsorFiles.length;sponsorShow();}
 function sponsorQueue(force=false){
   if(!isD)return;
-  const cfg=sponsorPreferences(S.sponsor), central=slidesForTeam(standardSlides,teamSlides,S.ownTeamId), signature=JSON.stringify([cfg.enabled,cfg.seconds,central.map(x=>x.src)]);
-  sponsorSound=cfg.sound;
-  const video=$('sponsor-video');if(!cfg.sound){video.muted=true;$('sponsor-audio-unlock').style.display='none';}
-  else if(video.style.display==='block'&&video.muted)$('sponsor-audio-unlock').style.display='block';
+  const cfg=centralSponsorSettings(S.sponsor), central=slidesForTeam(standardSlides,teamSlides,S.ownTeamId), signature=JSON.stringify([cfg.seconds,central.map(x=>x.src)]);
   if(force||signature!==sponsorSignature){
-    sponsorSignature=signature;sponsorFiles=[...(cfg.enabled?central:[]),...manualSponsorFiles];sponsorIndex=0;sponsorShow();
+    sponsorSignature=signature;sponsorFiles=central;sponsorIndex=0;sponsorShow();
   }
 }
 async function loadStandardSponsors(){
@@ -151,41 +87,21 @@ async function loadStandardSponsors(){
 async function sponsorShow(){
   const version=++sponsorVersion;
   clearTimeout(sponsorTimer);sponsorTimer=null;
-  sponsorResetVideo();
   const empty=$('sponsor-empty');empty.textContent='Sponsorenfläche – keine Medien verfügbar';empty.style.display=sponsorFiles.length?'none':'';
   if(!sponsorFiles.length){sponsorImages.clear();return;}
   const f=sponsorFiles[sponsorIndex], cfg=sponsorPreferences(S.sponsor);
   const schedule=(delay=cfg.seconds*1000)=>{if(version===sponsorVersion){clearTimeout(sponsorTimer);sponsorTimer=setTimeout(sponsorAdvance,delay);}};
   const fail=e=>{if(version!==sponsorVersion)return;if(!sponsorImages.hasImage()){empty.style.display='';empty.textContent='Medium kann nicht angezeigt werden';}sponsorStatus('Fehler bei '+f.name+': '+(e?.message||'Format oder Codec nicht unterstützt'));schedule(2000);};
   try{
-    if(f.type.startsWith('video/')){
-      sponsorImages.clear();
-      const v=$('sponsor-video');sponsorUrl=URL.createObjectURL(f);v.src=sponsorUrl;v.style.display='block';v.muted=!sponsorSound;v.onended=()=>{if(version===sponsorVersion)sponsorAdvance();};v.onerror=()=>fail();
-      const watchdog=setTimeout(()=>fail(Error('Videostart dauert zu lange')),12000);
-      try{await v.play();}catch(e){if(version!==sponsorVersion)return;if(e.name!=='NotAllowedError'||!sponsorSound)throw e;v.muted=true;await v.play();if(version===sponsorVersion)$('sponsor-audio-unlock').style.display='block';}
-      finally{clearTimeout(watchdog);}
-      if(version===sponsorVersion)sponsorStatus('Wiedergabe: '+f.name+(v.muted?' (stumm)':' (mit Ton)'));
-    }else{
-      await sponsorImages.show(f,location.href);
-      if(version===sponsorVersion){empty.style.display='none';sponsorStatus('Wiedergabe: '+f.name);schedule();}
-    }
+    await sponsorImages.show(f,location.href);
+    if(version===sponsorVersion){empty.style.display='none';sponsorStatus('Wiedergabe: '+f.name);schedule();}
   }catch(e){fail(e);}
-}
-function duckSponsorHorn(duration){
-  if(!isD)return;const v=$('sponsor-video');if(v.paused)return;
-  clearTimeout(sponsorDuckTimer);v.volume=0.15;const version=sponsorVersion;
-  sponsorDuckTimer=setTimeout(()=>{if(version===sponsorVersion)v.volume=1;},Math.max(250,duration*1000+120));
 }
 addEventListener('message',e=>{
   const d=e.data;if(e.origin!==location.origin||!accept(d))return;
-  if(isD&&e.source===window.opener&&d.hbSponsor){
-    const m=d.hbSponsor;
-    if(m.type==='playlist'){mediaReadVersion++;manualSponsorFiles=Array.isArray(m.files)?m.files.filter(f=>f instanceof File&&(f.type.startsWith('image/')||f.type.startsWith('video/'))):[];sponsorQueue(true);}
-    else if(m.type==='next')sponsorAdvance();
-  }else if(!isD&&e.source===dw&&d.hbSponsorRequest)sponsorSend({type:'playlist',files:manualSponsorFiles});
+  if(isD&&e.source===window.opener&&d.sponsorNext===true)sponsorAdvance();
   else if(!isD&&e.source===dw&&typeof d.hbSponsorStatus==='string')$('sponsor-status').textContent=d.hbSponsorStatus;
 });
-if(isD){try{if(window.opener)window.opener.postMessage(envelope({hbSponsorRequest:true}),location.origin);}catch(e){}}
 
 function load() {
   const d = JSON.parse(JSON.stringify(D0));
@@ -276,7 +192,6 @@ function lg(x) {
 
 /* SATTERES HALLENHORN */
 function playHorn(baseFreq, dur, isWarn) {
-  duckSponsorHorn(dur);
   try {
     const a = ac || (ac = new (window.AudioContext || window.webkitAudioContext)());
     if (a.state === 'suspended') a.resume();
@@ -537,6 +452,7 @@ function openNewGameModal() {
   modalRevision++;
   selectedFixture=null;
   $('fixture-date').value=berlinToday(); $('fixture-half').value=S.half; $('fixture-home-only').checked=true; $('fixture-venue').value='all'; $('fixture-select').value=''; $('fixture-detail').textContent='';
+  populateVenues();populateFixtures();
   refreshFixtures(modalRevision);
   $('m-nh').value = '';
   $('m-ng').value = '';
@@ -545,7 +461,7 @@ function openNewGameModal() {
   $('m-clr-lh').checked = false;
   $('m-clr-lg').checked = false;
   $('ng-modal').classList.add('open');
-  setTimeout(() => $('m-nh').focus(), 50);
+  setTimeout(() => {if($('ng-modal').classList.contains('open'))$('fixture-select').focus();}, 50);
 }
 function closeNewGameModal() {
   modalRevision++;
@@ -574,10 +490,9 @@ async function refreshFixtures(revision=modalRevision){
 function populateVenues(){
   const el=$('fixture-venue'),old=el.value;
   el.replaceChildren(new Option('Alle Hallen','all'));
-  const venues=new Map();
-  for(const m of fixtureSnapshot?.matches||[]){if(m.localDate===$('fixture-date').value){const key=venueKey(m.venue);venues.set(key,m.venue?.name||'Halle unbekannt');}}
-  for(const [key,name] of [...venues.entries()].sort((a,b)=>a[1].localeCompare(b[1],'de')))el.add(new Option(name,key));
-  if([...el.options].some(o=>o.value===old))el.value=old;
+  const venues=venuesFor(fixtureSnapshot||{matches:[]},{date:$('fixture-date').value,homeOnly:$('fixture-home-only').checked});
+  for(const [key,name] of venues)el.add(new Option(name,key));
+  el.value=venues.some(([key])=>key===old)?old:'all';
 }
 function populateFixtures(){
   const select=$('fixture-select'),old=selectedFixture?.matchId||'';
@@ -613,7 +528,7 @@ if(!isD){
   $('fixture-refresh').addEventListener('click',()=>refreshFixtures());
   $('fixture-date').addEventListener('change',()=>{populateVenues();populateFixtures();});
   $('fixture-venue').addEventListener('change',populateFixtures);
-  $('fixture-home-only').addEventListener('change',populateFixtures);
+  $('fixture-home-only').addEventListener('change',()=>{populateVenues();populateFixtures();});
   $('fixture-select').addEventListener('change',chooseFixture);
 }
 
@@ -641,7 +556,7 @@ async function confirmNewGame() {
     if(S!==before || revision!==modalRevision)return;
     const {snd,kbd,bp,pm,lv,sponsor}=S;
     S=JSON.parse(JSON.stringify(D0));
-    Object.assign(S,{half,snd,kbd,bp,pm,lv:lv+1,ts:Date.now(),t:0,sponsor:sponsorPreferences(sponsor),hasGame:true});
+    Object.assign(S,{half,snd,kbd,bp,pm,lv:lv+1,ts:Date.now(),t:0,sponsor:centralSponsorSettings(sponsor),hasGame:true});
     S.gameKey=crypto.randomUUID();S.ownSide=match?.ownSide??null;S.ownTeamId=ownTeamId(match);
     S.matchId=match?.matchId||null; S.fixture=match?{matchId:match.matchId,localDate:match.localDate,localTime:match.localTime,venue:match.venue,rules:match.rules}:null;
     $('hl').value=half;
@@ -697,13 +612,6 @@ function pens(a, id, ed) {
   if (window['_' + id] === k) return;
   window['_' + id] = k;
   $(id).innerHTML = a.map((x, i) => '<span>' + (x.nr ? (ed ? '#' + esc(x.nr) + ' ' : '<i>#' + esc(x.nr) + '</i>') : '') + fmt(x.ms, 1) + (ed ? '<button onclick="dpen(\'' + ed + '\',' + i + ')">✕</button>' : '') + '</span>').join('');
-}
-
-function toggleSponsorControls(force) {
-  const panel = $('sponsor-controls');
-  const show = typeof force === 'boolean' ? force : panel.hidden;
-  panel.hidden = !show;
-  $('sponsor-toggle').setAttribute('aria-expanded', String(show));
 }
 
 function enterDisplayFullscreen() {
@@ -822,7 +730,6 @@ async function openD() {
 
   try { dw.focus(); } catch (e) {}
   persist(1);
-  setTimeout(()=>sponsorSend({type:'playlist',files:manualSponsorFiles}),500);
   setTimeout(() => persist(1), 250);
   setTimeout(() => persist(1), 700);
 
@@ -865,7 +772,7 @@ if (isD) {
   // Mauszeiger auf der Anzeigetafel nicht ausblenden.
   document.body.style.cursor = 'auto';
   dlogos();
-  sponsorQueue(true);loadStandardSponsors();void restoreSponsorMedia();
+  sponsorQueue(true);loadStandardSponsors();
 
   // Direkt beim Laden Vollbild versuchen; falls Browser eine Nutzergeste verlangt, Overlay anzeigen
   setTimeout(() => {
@@ -890,14 +797,13 @@ if (isD) {
   askS();
   setInterval(() => { if (Date.now() - lastRx > 3000 && Date.now() - lastReq > 1500) askS(); render(); }, 100);
 } else {
-  await restoreSponsorMedia();
   $('C').inert=false;
   void setupOffline(text=>{$('offline-status').textContent=text;});
   const connection=()=>{$('connection-status').textContent=navigator.onLine?'':'Offline · Spielsteuerung bleibt lokal.';};
   addEventListener('online',connection);addEventListener('offline',connection);connection();
   void fetchFixtureSnapshot(new URL('./data/scoreboard-fixtures.json',location.href)).then(({data,cached})=>{$('offline-fixtures').textContent=(cached?'Spielplan lokal (älterer Stand): ':'Spielplan gespeichert: ')+data.generatedAt;},()=>{$('offline-fixtures').textContent='Kein lokaler Spielplan verfügbar; manuelle Spiele möglich.';});
-  const cfg=sponsorPreferences(S.sponsor);S.sponsor=cfg;
-  $('sponsor-standard').checked=cfg.enabled;$('sponsor-seconds').value=cfg.seconds;$('sponsor-sound').checked=cfg.sound;$('display-mode').value=cfg.mode;
+  const cfg=centralSponsorSettings(S.sponsor);S.sponsor=cfg;
+  $('sponsor-seconds').value=cfg.seconds;$('display-mode').value=cfg.mode;
   loadStandardSponsors();
   loadLogos();
   $('phb').innerHTML = PH.map((p, i) => '<button onclick="setPh(' + i + ')">' + p + '</button>').join('');
@@ -962,7 +868,8 @@ if (isD) {
     w.onerror = fb;
   } catch (e) { fb(); }
   save();
+  if(shouldOpenNewGame(S))openNewGameModal();
 }
 render();
 
-if(isD){Object.assign(window,{enterDisplayFullscreen,sponsorUnlockAudio,fs});}else{Object.assign(window,{openNewGameModal,openD,toggleSponsorControls,sponsorAdd,sponsorUpdate,sponsorSoundChanged,updateSponsorSettings,sponsorNext,sponsorClear,go,setT,setH,setPm,pzEnd,nm,gl,tout,pen,logo,nolg,logoUrl,resetTeam,toEnd,toggleKbd,snd2,test,csv,closeNewGameModal,confirmNewGame,setPh,dpen,fs});}
+if(isD){Object.assign(window,{enterDisplayFullscreen,fs});}else{Object.assign(window,{openNewGameModal,openD,updateSponsorSettings,sponsorNext,go,setT,setH,setPm,pzEnd,nm,gl,tout,pen,logo,nolg,logoUrl,resetTeam,toEnd,toggleKbd,snd2,test,csv,closeNewGameModal,confirmNewGame,setPh,dpen,fs});}

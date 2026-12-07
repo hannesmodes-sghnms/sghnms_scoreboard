@@ -26,3 +26,10 @@ export async function acquireController(keys, locks = globalThis.navigator?.lock
   }).catch(reject);
   return acquired;
 }
+
+// An unconfigured controller starts with the fixture picker. Older manually
+// configured sessions may not have hasGame; protect their state as well.
+export function shouldOpenNewGame(state,display=false){
+  if(display)return false;
+  return !Boolean(state?.hasGame||state?.gameKey||state?.matchId||state?.fixture||state?.run||state?.t||state?.ph||state?.h?.g||state?.g?.g||state?.to||state?.pz||state?.log?.length||state?.pen?.h?.length||state?.pen?.g?.length||state?.tc?.h||state?.tc?.g||state?.h?.autoName||state?.g?.autoName||state?.h?.l||state?.g?.l||state?.h?.hidden||state?.g?.hidden||(state?.h?.n&&state.h.n!=='Heim')||(state?.g?.n&&state.g.n!=='Gast'));
+}

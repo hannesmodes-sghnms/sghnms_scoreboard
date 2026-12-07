@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "kind": "pilot-candidate",
-  "sourceRevision": "0412db5bc787ee55b283c262c56a8fa35ea9761a",
-  "offlineVersion": "f6bf4e530346b03d1de0f1060408f991ff57c96d039074f05784dc0bc9f81ba6",
+  "sourceRevision": "e70e086934b5ad6feb85cea498e578ccc1f43f4c",
+  "offlineVersion": "cc6a98295595540ec575f6fc8cc020f9fe4080301fe9f656ccdfcce966072fcb",
   "logoSourceCommit": "6a13ec37b59a9399ebbd9d5964dda2b32c720da0",
   "pdfjsVersion": "6.5.438",
   "fontSha256": "bc67cf1c852c6d4ffbb7bc8fb4cd702d293ee49bda3de12c94e3635d80a4d55b",
@@ -1523,13 +1523,13 @@
     },
     {
       "path": "anzeigetafel/index.html",
-      "bytes": 38526,
-      "sha256": "08ee28d6f956d61f714b9edfaba219394acd1fdcb4d2daa559c8704278a1194e"
+      "bytes": 35945,
+      "sha256": "cf96dc795b33330d4f8b6d14d0ba623feb19a8256af6d6247fbb822de4de4f95"
     },
     {
       "path": "anzeigetafel/js/app.mjs",
-      "bytes": 46925,
-      "sha256": "c26e79e6c4519e2172c68b3ab19a4dbd24399bed14634b355e5ecc8899f3bfe8"
+      "bytes": 39735,
+      "sha256": "286d65a305bceae8dc3107e2a4f1e5790a94fa4aa06f978d34f2ce2cec58f93d"
     },
     {
       "path": "anzeigetafel/js/goal-animation.mjs",
@@ -1543,8 +1543,8 @@
     },
     {
       "path": "anzeigetafel/js/match-provider.mjs",
-      "bytes": 3470,
-      "sha256": "be0009292e0712deedde8ff037d88058af05938ff4e4a5876111636bea3b0e99"
+      "bytes": 3929,
+      "sha256": "f5b5d857bfa5cbf6dda3352393bb15cced82089e4fba4fe5857f5f17cf7fa82d"
     },
     {
       "path": "anzeigetafel/js/media-store.mjs",
@@ -1563,8 +1563,8 @@
     },
     {
       "path": "anzeigetafel/js/session.mjs",
-      "bytes": 1553,
-      "sha256": "cc7d1af82c1c2603efcf78543bd105340ad9b9022890c137a938faf7f3f0e603"
+      "bytes": 2220,
+      "sha256": "9943aafaaeec7628e0cbc5c0bcf562f996d2421b84f8f033e188b003ef228de7"
     },
     {
       "path": "anzeigetafel/js/sponsor-player.mjs",
@@ -1579,7 +1579,7 @@
     {
       "path": "anzeigetafel/offline-worker.js",
       "bytes": 42593,
-      "sha256": "c062fa48816676fc785b0dd0bce81e70e2e19db1de890b4fd5bc2b895ace0017"
+      "sha256": "dd03b434fc6a841bd9ea174837ef028f3915438b72e25f637729c5a1b7e94798"
     },
     {
       "path": "anzeigetafel/data/scoreboard-fixtures.json",

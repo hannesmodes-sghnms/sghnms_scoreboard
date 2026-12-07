@@ -22,6 +22,15 @@ export function validateFixtures(payload){
 export function fixturesFor(payload,{date=berlinToday(),venue='all',homeOnly=true}={}){
   return payload.matches.filter(m=>m.localDate===date&&(venue==='all'||venueKey(m.venue)===venue)&&(!homeOnly||m.ownSide==='home')).sort((a,b)=>(a.localTime||'99:99').localeCompare(b.localTime||'99:99')||a.matchId.localeCompare(b.matchId));
 }
+// The venue dropdown uses the same date and home/away scope as the fixture list,
+ // without applying the current venue selection to itself.
+export function venuesFor(payload,{date=berlinToday(),homeOnly=true}={}){
+  const venues=new Map();
+  for(const m of fixturesFor(payload,{date,homeOnly,venue:'all'})){
+    venues.set(venueKey(m.venue),m.venue?.name||'Halle unbekannt');
+  }
+  return [...venues.entries()].sort((a,b)=>a[1].localeCompare(b[1],'de'));
+}
 export function canSelect(m){
   return !!m && !!m.home?.name && !!m.away?.name && !['cancelled','postponed','finished','live'].some(k=>m.status?.[k]===true);
 }
