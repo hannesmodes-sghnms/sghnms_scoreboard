@@ -456,19 +456,62 @@ function openNewGameModal() {
   refreshFixtures(modalRevision);
   $('m-nh').value = '';
   $('m-ng').value = '';
-  $('m-lh').value = ''; $('m-url-h').value=''; $('m-url-g').value='';
-  $('m-lg').value = '';
-  $('m-clr-lh').checked = false;
-  $('m-clr-lg').checked = false;
+  for(const side of ['h','g'])resetModalLogo(side);
   $('ng-modal').classList.add('open');
   setTimeout(() => {if($('ng-modal').classList.contains('open'))$('fixture-select').focus();}, 50);
 }
 function closeNewGameModal() {
   modalRevision++;
   $('ng-modal').classList.remove('open');
+  for(const side of ['h','g'])modalLogos[side].revision++;
 }
 let newGamePending=false, modalRevision=0;
 let fixtureSnapshot=null, fixtureManifest=null, selectedFixture=null;
+const modalLogos={h:{revision:0,asset:'',verified:'',status:'missing',override:false},g:{revision:0,asset:'',verified:'',status:'missing',override:false}};
+function clearModalLogoInputs(side){
+  $('m-url-'+side).value='';$('m-l'+side).value='';$('m-clr-l'+side).checked=false;
+}
+function renderModalLogo(side){
+  const state=modalLogos[side],ready=state.status==='ready',checking=state.status==='checking';
+  const preview=$('m-preview-'+side),status=$('m-logo-status-'+side),edit=$('m-logo-edit-'+side);
+  status.dataset.status=state.status;
+  status.textContent=checking?'Vereinslogo wird geprüft …':ready?'Vereinslogo vorhanden – wird automatisch übernommen':state.asset?'Vereinslogo konnte nicht geladen werden – optional manuell ergänzen':'Kein Vereinslogo zugeordnet – optional manuell ergänzen';
+  if(ready){preview.src=state.verified;preview.hidden=false;}else{preview.hidden=true;preview.removeAttribute('src');}
+  edit.hidden=!ready;edit.textContent=state.override?'Automatisches Logo verwenden':'Logo ändern';
+  edit.setAttribute('aria-expanded',String(ready&&state.override));
+  $('m-logo-fields-'+side).hidden=checking||(ready&&!state.override);
+  $('confirm-new-game').disabled=newGamePending||Object.values(modalLogos).some(s=>s.status==='checking');
+}
+function resetModalLogo(side){
+  const state=modalLogos[side];
+  Object.assign(state,{revision:state.revision+1,asset:'',verified:'',status:'missing',override:false});
+  clearModalLogoInputs(side);renderModalLogo(side);
+}
+async function checkModalLogo(side,{reset=false,retry=false}={}){
+  const state=modalLogos[side],asset=fixtureLogo(selectedFixture,side==='h'?'home':'away');
+  if(reset)resetModalLogo(side);
+  if(!reset&&state.asset===asset&&!(retry&&state.status==='missing'&&asset))return;
+  const revision=++state.revision, modal=modalRevision;
+  Object.assign(state,{asset,verified:'',status:asset?'checking':'missing'});
+  renderModalLogo(side);
+  if(!asset)return;
+  try{
+    const img=await loadLogoImage(asset);
+    if(!img.naturalWidth||!img.naturalHeight)throw Error('Leere Logodatei');
+    if(state.revision!==revision||modalRevision!==modal)return;
+    state.verified=asset;state.status='ready';
+  }catch{
+    if(state.revision!==revision||modalRevision!==modal)return;
+    state.status='missing';
+  }
+  renderModalLogo(side);
+}
+function toggleModalLogo(side){
+  const state=modalLogos[side];if(state.status!=='ready'||newGamePending)return;
+  state.override=!state.override;
+  if(!state.override)clearModalLogoInputs(side);
+  renderModalLogo(side);
+}
 async function refreshFixtures(revision=modalRevision){
   const status=$('fixture-status'); status.textContent='Spielplan wird geladen …';
   const [fixtures,logos]=await Promise.allSettled([
@@ -482,6 +525,7 @@ async function refreshFixtures(revision=modalRevision){
     const date=new Date(fixtureSnapshot.generatedAt);
     status.textContent=(fixtures.value.cached?'Gespeicherter Datenstand (offline/veraltet): ':'Datenstand: ')+date.toLocaleString('de-DE',{timeZone:'Europe/Berlin'})+(fixtureManifest?'':' · Logo-Daten fehlen');
     populateVenues(); populateFixtures();
+    if(selectedFixture)for(const side of ['h','g'])void checkModalLogo(side,{retry:true});
   }else{
     status.textContent='Kein Spielplan verfügbar. Manuelle Spielanlage möglich.';
     if(fixtureSnapshot){populateVenues();populateFixtures();}
@@ -502,8 +546,10 @@ function populateFixtures(){
     const blocked=!canSelect(m), option=new Option((m.localTime||'Zeit offen')+' · '+fixtureLabel(m,'home')+' – '+fixtureLabel(m,'away')+(blocked?' (nicht auswählbar)':''),m.matchId);
     option.disabled=blocked;select.add(option);
   }
-  if(old&&[...select.options].some(o=>o.value===old&&!o.disabled))select.value=old;
-  else if(old)chooseFixture();
+  if(old&&[...select.options].some(o=>o.value===old&&!o.disabled)){
+    select.value=old;
+    selectedFixture=fixtureSnapshot.matches.find(m=>m.matchId===old)||null;
+  }else if(old)chooseFixture();
 }
 function chooseFixture(){
   const id=$('fixture-select').value;
@@ -512,7 +558,7 @@ function chooseFixture(){
   for(const side of ['h','g']){
     const teamSide=side==='h'?'home':'away';
     $('m-n'+side).value=m?displayName(m,teamSide):'';
-    $('m-url-'+side).value='';$('m-l'+side).value='';$('m-clr-l'+side).checked=false;
+    void checkModalLogo(side,{reset:true});
   }
   $('fixture-half').value=m?.rules?.halfMinutes||S.half;
   $('fixture-detail').textContent=m?[
@@ -530,10 +576,11 @@ if(!isD){
   $('fixture-venue').addEventListener('change',populateFixtures);
   $('fixture-home-only').addEventListener('change',()=>{populateVenues();populateFixtures();});
   $('fixture-select').addEventListener('change',chooseFixture);
+  for(const side of ['h','g'])$('m-logo-edit-'+side).addEventListener('click',()=>toggleModalLogo(side));
 }
 
 async function confirmNewGame() {
-  if(newGamePending)return;
+  if(newGamePending||Object.values(modalLogos).some(s=>s.status==='checking'))return;
   if (S.run || S.t || S.h.g || S.g.g || S.to || S.pz) { if(!confirm('Aktuelles Spiel wirklich zurücksetzen?'))return; }
   const before=S, revision=modalRevision, match=selectedFixture;
   const half=Number($('fixture-half').value);
@@ -542,7 +589,7 @@ async function confirmNewGame() {
   const inputs=['h','g'].map(side=>{
     const teamSide=side==='h'?'home':'away';
     const name=$('m-n'+side).value.trim()||(side==='h'?'Heim':'Gast');
-    return {side,name,autoName:match?displayName(match,teamSide):name,autoLogo:fixtureLogo(match,teamSide),hidden:$('m-clr-l'+side).checked,file:$('m-l'+side).files[0],url:$('m-url-'+side).value.trim()};
+    return {side,name,autoName:match?displayName(match,teamSide):name,autoLogo:modalLogos[side].verified,hidden:!$('m-logo-fields-'+side).hidden&&$('m-clr-l'+side).checked,file:$('m-logo-fields-'+side).hidden?null:$('m-l'+side).files[0],url:$('m-logo-fields-'+side).hidden?'':$('m-url-'+side).value.trim()};
   });
   newGamePending=true;
   const buttons=$('ng-modal').querySelectorAll('button,input,select');
@@ -565,7 +612,7 @@ async function confirmNewGame() {
     saveLogos();save();sponsorList();closeNewGameModal();
     hnt('Neues Spiel gestartet: '+S.h.n+' vs. '+S.g.n);
   }catch(e){alert(e.message);}
-  finally{newGamePending=false;buttons.forEach(el=>el.disabled=false);}
+  finally{newGamePending=false;buttons.forEach(el=>el.disabled=false);$('confirm-new-game').disabled=Object.values(modalLogos).some(s=>s.status==='checking');}
 }
 
 function csv() {

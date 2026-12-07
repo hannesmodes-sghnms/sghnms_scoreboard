@@ -489,6 +489,15 @@ textarea {
   gap: 8px;
 }
 
+/* Compact, verified club-logo preview; manual fields only when needed. */
+.modal-logo-preview {display:flex;align-items:center;gap:10px;min-height:50px}
+.modal-logo-preview img {width:48px;height:48px;object-fit:contain;flex:0 0 48px}
+.modal-logo-preview [data-status="ready"] {color:#58d68d}
+.modal-logo-preview [data-status="missing"] {color:#ffbd66}
+.modal-logo-fields {display:grid;gap:8px;min-width:0}
+.modal-logo-fields[hidden],.modal-logo-preview img[hidden],.modal-logo-edit[hidden] {display:none!important}
+.modal-logo-edit {justify-self:start;min-height:32px;padding:4px 10px;font-size:12px}
+.modal-logo-fields input[type=file] {min-width:0;max-width:100%}
 /* ================= ANZEIGETAFEL (ZWEITER BILDSCHIRM) ================= */
 #D {
   display: none;
@@ -944,24 +953,40 @@ textarea {
     <div class="two">
       <div class="modal-team" style="border-top: 3px solid #3b82f6">
         <strong style="color:#60a5fa; font-size:13px; text-transform:uppercase">Heimmannschaft</strong>
-        <input id="m-url-h" type="url" placeholder="Logo-URL (HTTPS, optional)"><input id="m-nh" placeholder="Name Heimmannschaft" style="font-weight:700">
-        <div class="row">
-          <input type="file" id="m-lh" accept="image/png,image/jpeg,image/svg+xml,image/webp" style="flex:1; min-width:140px; padding:6px; min-height:36px; font-size:12px">
-          <label class="toggle-label" style="font-size:12px"><input type="checkbox" id="m-clr-lh"> Logo löschen</label>
+        <input id="m-nh" placeholder="Name Heimmannschaft" style="font-weight:700">
+        <div class="modal-logo-preview">
+          <img id="m-preview-h" alt="Vereinslogo Heimmannschaft" hidden>
+          <div id="m-logo-status-h" class="sponsor-help" role="status" data-status="missing">Kein Vereinslogo zugeordnet</div>
+        </div>
+        <button id="m-logo-edit-h" class="modal-logo-edit" type="button" aria-controls="m-logo-fields-h" aria-expanded="false" hidden>Logo ändern</button>
+        <div id="m-logo-fields-h" class="modal-logo-fields">
+          <input id="m-url-h" type="url" placeholder="Logo-URL (HTTPS, optional)" aria-label="Logo-URL Heimmannschaft">
+          <div class="row">
+            <input type="file" id="m-lh" accept="image/png,image/jpeg,image/svg+xml,image/webp" aria-label="Logo-Datei Heimmannschaft" style="flex:1; padding:6px; min-height:36px; font-size:12px">
+            <label class="toggle-label" style="font-size:12px"><input type="checkbox" id="m-clr-lh"> Ohne Logo anzeigen</label>
+          </div>
         </div>
       </div>
       <div class="modal-team" style="border-top: 3px solid #f59e0b">
         <strong style="color:#fbbf24; font-size:13px; text-transform:uppercase">Gastmannschaft</strong>
-        <input id="m-url-g" type="url" placeholder="Logo-URL (HTTPS, optional)"><input id="m-ng" placeholder="Name Gastmannschaft" style="font-weight:700">
-        <div class="row">
-          <input type="file" id="m-lg" accept="image/png,image/jpeg,image/svg+xml,image/webp" style="flex:1; min-width:140px; padding:6px; min-height:36px; font-size:12px">
-          <label class="toggle-label" style="font-size:12px"><input type="checkbox" id="m-clr-lg"> Logo löschen</label>
+        <input id="m-ng" placeholder="Name Gastmannschaft" style="font-weight:700">
+        <div class="modal-logo-preview">
+          <img id="m-preview-g" alt="Vereinslogo Gastmannschaft" hidden>
+          <div id="m-logo-status-g" class="sponsor-help" role="status" data-status="missing">Kein Vereinslogo zugeordnet</div>
+        </div>
+        <button id="m-logo-edit-g" class="modal-logo-edit" type="button" aria-controls="m-logo-fields-g" aria-expanded="false" hidden>Logo ändern</button>
+        <div id="m-logo-fields-g" class="modal-logo-fields">
+          <input id="m-url-g" type="url" placeholder="Logo-URL (HTTPS, optional)" aria-label="Logo-URL Gastmannschaft">
+          <div class="row">
+            <input type="file" id="m-lg" accept="image/png,image/jpeg,image/svg+xml,image/webp" aria-label="Logo-Datei Gastmannschaft" style="flex:1; padding:6px; min-height:36px; font-size:12px">
+            <label class="toggle-label" style="font-size:12px"><input type="checkbox" id="m-clr-lg"> Ohne Logo anzeigen</label>
+          </div>
         </div>
       </div>
     </div>
     <div class="row" style="justify-content:flex-end; margin-top:4px">
       <button onclick="closeNewGameModal()">Abbrechen</button>
-      <button class="g" onclick="confirmNewGame()">✓ Neues Spiel starten</button>
+      <button class="g" id="confirm-new-game" onclick="confirmNewGame()">✓ Neues Spiel starten</button>
     </div>
   </div>
 </div>
