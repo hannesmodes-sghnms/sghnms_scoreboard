@@ -653,6 +653,14 @@ textarea {
 #sponsor-stage { position:relative; height:73%; flex:0 0 73%; overflow:hidden; background:#080a0e; display:flex; align-items:center; justify-content:center; border-bottom:3px solid #a1121b; }
 #sponsor-stage img, #sponsor-stage video, #sponsor-stage canvas { display:none; width:100%; height:100%; object-fit:contain; }
 #sponsor-stage canvas { width:auto; height:auto; max-width:100%; max-height:100%; }
+/* Two decoded image layers: the outgoing slide stays fully opaque beneath
+   the incoming one. No empty frame or fade through black. */
+#sponsor-stage .sponsor-slide {position:absolute;inset:0;display:block;opacity:0;z-index:0;pointer-events:none;background:#080a0e;}
+#sponsor-stage .sponsor-slide[data-layer="loading"] {z-index:2;}
+#sponsor-stage .sponsor-slide[data-layer="front"] {opacity:1;z-index:1;}
+#sponsor-stage .sponsor-slide[data-layer="entering"] {opacity:1;z-index:2;transition:opacity 500ms ease-in-out;}
+@media(prefers-reduced-motion:reduce){#sponsor-stage .sponsor-slide[data-layer="entering"]{transition:none;}}
+
 #sponsor-empty { color:#727985; font:600 3vmin/1.4 Arial,sans-serif; text-align:center; padding:3vmin; }
 #scoreboard { flex:1; min-height:0; position:relative; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.18fr) minmax(0,1fr); background:#080808; color:white; padding:0.7vh 2vw; overflow:hidden; }
 .score-team { min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:space-between; }
@@ -980,7 +988,8 @@ textarea {
   <div id="sponsor-stage">
     <div id="goal-overlay" hidden aria-live="polite"><img id="goal-logo" alt="SG Handball Neumünster"><div class="goal-word">TOR!</div><div class="goal-rule"></div><div class="goal-club">SG HANDBALL NEUMÜNSTER</div></div>
     <div id="sponsor-empty">SG-Sponsorenplaylist wird geladen …</div>
-    <img id="sponsor-image" alt="">
+    <img id="sponsor-image" class="sponsor-slide" data-layer="idle" alt="" decoding="async" aria-hidden="true">
+    <img id="sponsor-image-next" class="sponsor-slide" data-layer="idle" alt="" decoding="async" aria-hidden="true">
     <canvas id="sponsor-canvas"></canvas>
     <video id="sponsor-video" playsinline></video>
     <button id="sponsor-audio-unlock" type="button" onclick="sponsorUnlockAudio(event)">🔊 Videoton aktivieren</button>

@@ -1,7 +1,7 @@
 
 import {resolveSession,acquireController,validMessage} from './session.mjs';
 import {httpsLogoUrl} from './logo-override.mjs';
-import {validateSponsorPlaylist, sponsorPreferences, displayModeFor,ownTeamId,slidesForTeam} from './sponsor-player.mjs';
+import {validateSponsorPlaylist, sponsorPreferences, displayModeFor,ownTeamId,slidesForTeam,createSponsorImagePlayer} from './sponsor-player.mjs';
 import {berlinToday,venueKey,fixturesFor,canSelect,displayName,fixtureLabel,clubLogo,fetchFixtureSnapshot} from './match-provider.mjs';
 import {readMedia,writeMedia,validateMedia,MAX_FILES,MAX_BYTES} from './media-store.mjs';
 import {isPdf,rasterizePdf,MAX_PDF_PAGES} from './pdf-import.mjs';
@@ -47,6 +47,7 @@ const bc = window.BroadcastChannel ? new BroadcastChannel(keys.channel) : null;
 let standardSlides=[], teamSlides=[], manualSponsorFiles=[], sponsorFiles=[], sponsorIndex=0;
 let sponsorTimer=null, sponsorUrl=null, sponsorVersion=0, sponsorSignature='', standardLoad=null;
 let sponsorSound=false, sponsorDuckTimer=null;
+const sponsorImages=isD?createSponsorImagePlayer([$('sponsor-image'),$('sponsor-image-next')]):null;
 let sgGoalLogo='';
 const goalAnimation=isD?createGoalAnimation({stage:$('sponsor-stage'),overlay:$('goal-overlay'),logo:$('goal-logo')}):null;
 function playGoal(event){if(isD&&!S.to&&S.ph!==1&&S.ph!==4&&sponsorPreferences(S.sponsor).mode!=='scoreboard')goalAnimation.play(event,sgGoalLogo);}
@@ -114,13 +115,14 @@ function sponsorRemove(i){if(sponsorImporting)return;manualSponsorFiles.splice(i
 function sponsorClear(){if(sponsorImporting)return;manualSponsorFiles=[];sponsorUpdate();persistSponsorMedia();$('sponsor-status').textContent='Zusätzliche Medien entfernt; Standardplaylist bleibt erhalten.';}
 function sponsorNext(){if(bc)bc.postMessage(envelope({sponsorNext:true}));else sponsorSend({type:'next'});}
 function sponsorStatus(text){try{if(window.opener)window.opener.postMessage(envelope({hbSponsorStatus:text}),location.origin);}catch(e){}}
-function sponsorResetMedia(){
-  clearTimeout(sponsorTimer);sponsorTimer=null;clearTimeout(sponsorDuckTimer);
-  const video=$('sponsor-video'),im=$('sponsor-image');video.onended=null;video.onerror=null;im.onload=null;im.onerror=null;
-  video.pause();video.removeAttribute('src');video.load();video.volume=1;im.removeAttribute('src');
+function sponsorResetVideo(){
+  clearTimeout(sponsorDuckTimer);
+  const video=$('sponsor-video');video.onended=null;video.onerror=null;
+  if(video.hasAttribute('src')){video.pause();video.removeAttribute('src');video.load();}
+  video.volume=1;
   $('sponsor-audio-unlock').style.display='none';
   if(sponsorUrl){URL.revokeObjectURL(sponsorUrl);sponsorUrl=null;}
-  for(const id of ['sponsor-image','sponsor-video','sponsor-canvas'])$(id).style.display='none';
+  for(const id of ['sponsor-video','sponsor-canvas'])$(id).style.display='none';
 }
 function sponsorAdvance(){if(!sponsorFiles.length)return;sponsorIndex=(sponsorIndex+1)%sponsorFiles.length;sponsorShow();}
 function sponsorQueue(force=false){
@@ -147,23 +149,25 @@ async function loadStandardSponsors(){
   })();return standardLoad;
 }
 async function sponsorShow(){
-  const version=++sponsorVersion;sponsorResetMedia();
+  const version=++sponsorVersion;
+  clearTimeout(sponsorTimer);sponsorTimer=null;
+  sponsorResetVideo();
   const empty=$('sponsor-empty');empty.textContent='Sponsorenfläche – keine Medien verfügbar';empty.style.display=sponsorFiles.length?'none':'';
-  if(!sponsorFiles.length)return;
+  if(!sponsorFiles.length){sponsorImages.clear();return;}
   const f=sponsorFiles[sponsorIndex], cfg=sponsorPreferences(S.sponsor);
   const schedule=(delay=cfg.seconds*1000)=>{if(version===sponsorVersion){clearTimeout(sponsorTimer);sponsorTimer=setTimeout(sponsorAdvance,delay);}};
-  const fail=e=>{if(version!==sponsorVersion)return;empty.style.display='';empty.textContent='Medium kann nicht angezeigt werden';sponsorStatus('Fehler bei '+f.name+': '+(e?.message||'Format oder Codec nicht unterstützt'));schedule(2000);};
+  const fail=e=>{if(version!==sponsorVersion)return;if(!sponsorImages.hasImage()){empty.style.display='';empty.textContent='Medium kann nicht angezeigt werden';}sponsorStatus('Fehler bei '+f.name+': '+(e?.message||'Format oder Codec nicht unterstützt'));schedule(2000);};
   try{
     if(f.type.startsWith('video/')){
+      sponsorImages.clear();
       const v=$('sponsor-video');sponsorUrl=URL.createObjectURL(f);v.src=sponsorUrl;v.style.display='block';v.muted=!sponsorSound;v.onended=()=>{if(version===sponsorVersion)sponsorAdvance();};v.onerror=()=>fail();
       const watchdog=setTimeout(()=>fail(Error('Videostart dauert zu lange')),12000);
       try{await v.play();}catch(e){if(version!==sponsorVersion)return;if(e.name!=='NotAllowedError'||!sponsorSound)throw e;v.muted=true;await v.play();if(version===sponsorVersion)$('sponsor-audio-unlock').style.display='block';}
       finally{clearTimeout(watchdog);}
       if(version===sponsorVersion)sponsorStatus('Wiedergabe: '+f.name+(v.muted?' (stumm)':' (mit Ton)'));
     }else{
-      const im=$('sponsor-image');const src=f.src?new URL('./'+f.src,location.href).href:(sponsorUrl=URL.createObjectURL(f));
-      im.onload=()=>{if(version===sponsorVersion){im.style.display='block';empty.style.display='none';sponsorStatus('Wiedergabe: '+f.name);schedule();}};
-      im.onerror=()=>fail();schedule(12000);im.src=src;
+      await sponsorImages.show(f,location.href);
+      if(version===sponsorVersion){empty.style.display='none';sponsorStatus('Wiedergabe: '+f.name);schedule();}
     }
   }catch(e){fail(e);}
 }
