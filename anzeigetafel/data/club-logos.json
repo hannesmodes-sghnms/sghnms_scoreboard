@@ -1,0 +1,444 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "6a13ec37b59a9399ebbd9d5964dda2b32c720da0",
+  "generatedAt": "2026-10-03T19:21:24.501Z",
+  "strategy": "override-first-raw-fallback",
+  "clubs": {
+    "0xo2eha": {
+      "clubId": "0xo2eha",
+      "asset": "assets/club-logos/overrides/0xo2eha.png",
+      "status": "override",
+      "sha256": "a8d5a17e98253cb411e017255ca36a4f86585e84a82404908caa322d46390158"
+    },
+    "1yrb3n9": {
+      "clubId": "1yrb3n9",
+      "asset": "assets/club-logos/overrides/1yrb3n9.png",
+      "status": "override",
+      "sha256": "d97acf2ac1002ffbd613c1627240aa4ca85252e307c2a3c30c909f0fd9fce5c9"
+    },
+    "02z7nh5": {
+      "clubId": "02z7nh5",
+      "asset": "assets/club-logos/overrides/02z7nh5.png",
+      "status": "override",
+      "sha256": "2dafd052075c1b76fffe9e8c313099fe88760c9ddaa438f3337f6801f2777232"
+    },
+    "0vigdzt": {
+      "clubId": "0vigdzt",
+      "asset": "assets/club-logos/overrides/0vigdzt.png",
+      "status": "override",
+      "sha256": "6de75789f1e29bc25388848a9ee33e916748952f8962f99a2f275c92607e81f7"
+    },
+    "0mjcjfn": {
+      "clubId": "0mjcjfn",
+      "asset": "assets/club-logos/overrides/0mjcjfn.png",
+      "status": "override",
+      "sha256": "c26bd0fd2ac9ddfddaf4d60ca75cf23f1e3a047a735fe630b159289ec315a832"
+    },
+    "1j9nrl7": {
+      "clubId": "1j9nrl7",
+      "asset": "assets/club-logos/overrides/1j9nrl7.png",
+      "status": "override",
+      "sha256": "ec976f66031882abd2178c54d8d8c20e20db8aa428cb9848fe3c104cdcca9ced"
+    },
+    "1qw756m": {
+      "clubId": "1qw756m",
+      "asset": "assets/club-logos/overrides/1qw756m.png",
+      "status": "override",
+      "sha256": "c65309117c1d87fc25af4ba44969496cae94d504fc94d67c8a2155b17ae87e60"
+    },
+    "1wy6z5h": {
+      "clubId": "1wy6z5h",
+      "asset": "assets/club-logos/overrides/1wy6z5h.png",
+      "status": "override",
+      "sha256": "1d0e79a08ad41a70af70313ded882fec935a8626332b106f4834e872bd62ab21"
+    },
+    "1ftrwtg": {
+      "clubId": "1ftrwtg",
+      "asset": "assets/club-logos/overrides/1ftrwtg.png",
+      "status": "override",
+      "sha256": "5382a4643483870532da7c80b8eb7f6e769bf18b2b26b4f8a167d3e10dbb44ea"
+    },
+    "1kccyht": {
+      "clubId": "1kccyht",
+      "asset": "assets/club-logos/overrides/1kccyht.png",
+      "status": "override",
+      "sha256": "c08111d55bd30d966c44035f75d6923b38453ed9dbcfed6af6232e02a2ca8361"
+    },
+    "1hslhxe": {
+      "clubId": "1hslhxe",
+      "asset": "assets/club-logos/overrides/1hslhxe.png",
+      "status": "override",
+      "sha256": "95ccb9c9414c63c5490330b963cef0e6eeb2c5c7175539cafa9b0b986b190973"
+    },
+    "1j3w2i1": {
+      "clubId": "1j3w2i1",
+      "asset": "assets/club-logos/overrides/1j3w2i1.png",
+      "status": "override",
+      "sha256": "4b27c232da3dd1ddb9a00f63306c99e8738fca3292b522c5ff41f2be7306179d"
+    },
+    "1wbsvia": {
+      "clubId": "1wbsvia",
+      "asset": "assets/club-logos/overrides/1wbsvia.png",
+      "status": "override",
+      "sha256": "07d25b850b2055c7d84b40957cfab27157fd71e61ba2689300a3a2c80200d5a9"
+    },
+    "0zmeofz": {
+      "clubId": "0zmeofz",
+      "asset": "assets/club-logos/overrides/0zmeofz.png",
+      "status": "override",
+      "sha256": "0f9652ae040d53881a67a54216236110ce291eb377e57cef095f3db19477e9d7"
+    },
+    "1u01tx2": {
+      "clubId": "1u01tx2",
+      "asset": "assets/club-logos/overrides/1u01tx2.png",
+      "status": "override",
+      "sha256": "d9443e90aa12386eed329da524eb02c453a068124eaafc3f6cfca7463b4d5d51"
+    },
+    "1gz2zvt": {
+      "clubId": "1gz2zvt",
+      "asset": "assets/club-logos/overrides/1gz2zvt.png",
+      "status": "override",
+      "sha256": "5dd043426ea0f303fac535fa40eeeace51b0372ae850253b695fb5cadba32949"
+    },
+    "1i29zj6": {
+      "clubId": "1i29zj6",
+      "asset": null,
+      "status": "missing"
+    },
+    "0wkml89": {
+      "clubId": "0wkml89",
+      "asset": "assets/club-logos/overrides/0wkml89.png",
+      "status": "override",
+      "sha256": "17a15c65b6e98fd1ec4ac9497d9080bcc8286423ca07e47037bcb0555f0354ad"
+    },
+    "0txboff": {
+      "clubId": "0txboff",
+      "asset": "assets/club-logos/overrides/0txboff.png",
+      "status": "override",
+      "sha256": "e7c8da839e9f73ee5129c3ab437a69dedb91a61f2bf7f36614627a6bfac3f1fd"
+    },
+    "11bbz3c": {
+      "clubId": "11bbz3c",
+      "asset": "assets/club-logos/overrides/11bbz3c.png",
+      "status": "override",
+      "sha256": "4ae4739a07a7623c1c93eb221cff8fa8d4b2e17dc123126b7d2cb713e4c59f5e"
+    },
+    "030n5ma": {
+      "clubId": "030n5ma",
+      "asset": "assets/club-logos/overrides/030n5ma.png",
+      "status": "override",
+      "sha256": "3432ba0013a5e767fbebcfd439efba9e209557495a58f18f152028f10a9d9c03"
+    },
+    "1qw4nbk": {
+      "clubId": "1qw4nbk",
+      "asset": "assets/club-logos/overrides/1qw4nbk.png",
+      "status": "override",
+      "sha256": "15e9d56186f0cca2f766a2bed473604d1afea970894db4abba1a0a42dba7b0f1"
+    },
+    "1myb91w": {
+      "clubId": "1myb91w",
+      "asset": "assets/club-logos/overrides/1myb91w.png",
+      "status": "override",
+      "sha256": "8e3084751854c63962f5105ad1cebc4d2c2a225355ec0c71dcc276b51564631c"
+    },
+    "0b7tq6z": {
+      "clubId": "0b7tq6z",
+      "asset": "assets/club-logos/overrides/0b7tq6z.png",
+      "status": "override",
+      "sha256": "313195b8d0321eef52447dbedf337a5cb8376093ce6df0ade03ca338c4325c94"
+    },
+    "0xeeh9s": {
+      "clubId": "0xeeh9s",
+      "asset": "assets/club-logos/overrides/0xeeh9s.png",
+      "status": "override",
+      "sha256": "a11add6cb45e997e2027d5a4e4f8d79e3c8825ae7fd91d5b7f787e82fab1d7cc"
+    },
+    "0crfeig": {
+      "clubId": "0crfeig",
+      "asset": "assets/club-logos/overrides/0crfeig.png",
+      "status": "override",
+      "sha256": "681795cde06b9a538b11a095ba053f63b1100343fdcf5e51707817afb5440be4"
+    },
+    "0btnixw": {
+      "clubId": "0btnixw",
+      "asset": "assets/club-logos/overrides/0btnixw.png",
+      "status": "override",
+      "sha256": "861bacbc3811be53a8be237c81636de05432e77c2fdc1c5f6a319122da807924"
+    },
+    "1csssp9": {
+      "clubId": "1csssp9",
+      "asset": "assets/club-logos/overrides/1csssp9.png",
+      "status": "override",
+      "sha256": "a5d84e1c69de6740e2f937145c677c2b1ed1077de2c1905ed9773d08763abe15"
+    },
+    "03erpv1": {
+      "clubId": "03erpv1",
+      "asset": "assets/club-logos/overrides/03erpv1.png",
+      "status": "override",
+      "sha256": "11df032d6fd509b94ff35fe9bc95bfb222aee59daad37acc8d37c144149efabe"
+    },
+    "1e2ucwp": {
+      "clubId": "1e2ucwp",
+      "asset": "assets/club-logos/overrides/1e2ucwp.png",
+      "status": "override",
+      "sha256": "ec07efc09839cc2525aef14dbd539e20a12af4dc05c9ccaf0f64d99a7926e31e"
+    },
+    "0ebl2s0": {
+      "clubId": "0ebl2s0",
+      "asset": "assets/club-logos/overrides/0ebl2s0.png",
+      "status": "override",
+      "sha256": "f0689d27e4a8e4d024286b8c4832451364bbcd3abf75bd64e40cebb0518e2466"
+    },
+    "1muw0yi": {
+      "clubId": "1muw0yi",
+      "asset": "assets/club-logos/overrides/1muw0yi.png",
+      "status": "override",
+      "sha256": "604d4066eb8a47e9d836b06ccd0ca9782e98891bf5b45fb477ecdbd88c941813"
+    },
+    "12j6jtz": {
+      "clubId": "12j6jtz",
+      "asset": "assets/club-logos/overrides/12j6jtz.png",
+      "status": "override",
+      "sha256": "3a5a490b18b665d40f2f75d3429e56cb266ca89c402f11d32b445d8a380f6ad3"
+    },
+    "0x7sv8m": {
+      "clubId": "0x7sv8m",
+      "asset": "assets/club-logos/overrides/0x7sv8m.png",
+      "status": "override",
+      "sha256": "8262941a7105117e88965de29dd76f8b9c6d88d353c0a2cdfaf771bbb8551e10"
+    },
+    "0q0phxv": {
+      "clubId": "0q0phxv",
+      "asset": "assets/club-logos/overrides/0q0phxv.png",
+      "status": "override",
+      "sha256": "096444b6975b58e20ad3a11cdaef74277f872e7eda70db2ad543bc5bf949bd13"
+    },
+    "00tcvb1": {
+      "clubId": "00tcvb1",
+      "asset": "assets/club-logos/overrides/00tcvb1.png",
+      "status": "override",
+      "sha256": "b196c945bb7839f25f009656680a2fac9682a5120b556251159ee829ee394373"
+    },
+    "1qiybue": {
+      "clubId": "1qiybue",
+      "asset": "assets/club-logos/overrides/1qiybue.png",
+      "status": "override",
+      "sha256": "1420484f366eaf1b2eebac4d54731bb7358d46db03679c381d47345301c1efc4"
+    },
+    "1w9jsx8": {
+      "clubId": "1w9jsx8",
+      "asset": "assets/club-logos/overrides/1w9jsx8.png",
+      "status": "override",
+      "sha256": "1fc76ce0bb4544fc0d2c691b876cf2acf9bf725aa0e96cf11617687c2d59ff7e"
+    },
+    "1hf9d75": {
+      "clubId": "1hf9d75",
+      "asset": "assets/club-logos/overrides/1hf9d75.png",
+      "status": "override",
+      "sha256": "72d05a9d5f3d024756bebce8bd272c41fbc5a0e255c73af9f47b5e47523e2cf5"
+    },
+    "06kfb6c": {
+      "clubId": "06kfb6c",
+      "asset": "assets/club-logos/overrides/06kfb6c.png",
+      "status": "override",
+      "sha256": "c99a623df54d5eb2337f3a91817463fe65cf98804d6253fd37f48463f441b648"
+    },
+    "08ocj2r": {
+      "clubId": "08ocj2r",
+      "asset": "assets/club-logos/overrides/08ocj2r.png",
+      "status": "override",
+      "sha256": "e075da647202a2bdb94e8360169879a74bc4cfc2f6d921b6a2529b36924efbb8"
+    },
+    "076fu3u": {
+      "clubId": "076fu3u",
+      "asset": "assets/club-logos/overrides/076fu3u.png",
+      "status": "override",
+      "sha256": "c98cc0ec9a71ecfa7e736177b0f2ac75c0915922d390d1d66ed4ea34ad081a63"
+    },
+    "00xfnlm": {
+      "clubId": "00xfnlm",
+      "asset": "assets/club-logos/overrides/00xfnlm.png",
+      "status": "override",
+      "sha256": "5048e6e519f6b162a7453a18363af99fb1dc8eb09bac70e8e3ac991828b921b7"
+    },
+    "1j3isa8": {
+      "clubId": "1j3isa8",
+      "asset": "assets/club-logos/overrides/1j3isa8.png",
+      "status": "override",
+      "sha256": "06256f14b73cad9370bbded2ab9b9f275932e65ce3206d4de550d596ab06f7c6"
+    },
+    "0odgr6l": {
+      "clubId": "0odgr6l",
+      "asset": "assets/club-logos/overrides/0odgr6l.png",
+      "status": "override",
+      "sha256": "f4a918573906522618ccaae6af86c97a1a5bc140c4abaf20bceb77819e4345ec"
+    },
+    "055eb7a": {
+      "clubId": "055eb7a",
+      "asset": "assets/club-logos/overrides/055eb7a.png",
+      "status": "override",
+      "sha256": "0d875c0f904168361d49d90f067d03a4298341ead95ceb58aab52a9907599d30"
+    },
+    "0gll3ig": {
+      "clubId": "0gll3ig",
+      "asset": "assets/club-logos/overrides/0gll3ig.png",
+      "status": "override",
+      "sha256": "648ab275d2adc261e3cb50a11981e9de55846a8ff164d8fb618806b8a075c052"
+    },
+    "16gum8r": {
+      "clubId": "16gum8r",
+      "asset": "assets/club-logos/overrides/16gum8r.png",
+      "status": "override",
+      "sha256": "971ca458a5c7f40bb305ef3d2322e8df310bc6f2cff4eecdcbca33b119113d6b"
+    },
+    "0k0b7v4": {
+      "clubId": "0k0b7v4",
+      "asset": "assets/club-logos/overrides/0k0b7v4.png",
+      "status": "override",
+      "sha256": "1c8d438646c417aa50a5f47bafa64003423bda3ad01d36899fec01b5387a1eff"
+    },
+    "1sz55yy": {
+      "clubId": "1sz55yy",
+      "asset": "assets/club-logos/overrides/1sz55yy.png",
+      "status": "override",
+      "sha256": "f9041b5fbc52c0612318242c824bb5acd46d052057d0a1a3289ac1129f15a1bf"
+    },
+    "083hx46": {
+      "clubId": "083hx46",
+      "asset": "assets/club-logos/overrides/083hx46.png",
+      "status": "override",
+      "sha256": "dc910bf828a8e88d6c4abdd535ebb2d6a0c36161da4c30a6e492f47d4033b619"
+    },
+    "0gqip3x": {
+      "clubId": "0gqip3x",
+      "asset": "assets/club-logos/overrides/0gqip3x.png",
+      "status": "override",
+      "sha256": "a4dd8a8c5891325ad288402ab0ebae48853f57e5e35277ef07a1f674f40a9d66"
+    },
+    "1atgz5r": {
+      "clubId": "1atgz5r",
+      "asset": "assets/club-logos/overrides/1atgz5r.png",
+      "status": "override",
+      "sha256": "e934e18d1dc42c482967577b8a5ba00385d958d27c41a1970f7ff4bcd4df351b"
+    },
+    "0x4hx7u": {
+      "clubId": "0x4hx7u",
+      "asset": "assets/club-logos/overrides/0x4hx7u.png",
+      "status": "override",
+      "sha256": "d0357fe4a3d25750b57a93b58f039f293d089e239a83c8d74865ab4f5c0512e0"
+    },
+    "0g678x7": {
+      "clubId": "0g678x7",
+      "asset": "assets/club-logos/overrides/0g678x7.png",
+      "status": "override",
+      "sha256": "e792f2e57ea578b66d10554ef6b077f1979c6cc86e8025b928aa6adb40b2cd0e"
+    },
+    "1u88mce": {
+      "clubId": "1u88mce",
+      "asset": "assets/club-logos/overrides/1u88mce.png",
+      "status": "override",
+      "sha256": "4a514cf408f89c3e28d4e994c10c76f35527805c2eb1078d606a8d5fcf26145f"
+    },
+    "0okba70": {
+      "clubId": "0okba70",
+      "asset": "assets/club-logos/overrides/0okba70.png",
+      "status": "override",
+      "sha256": "1465ff813c8518c238887090c0c3bc3dfeb6b72a26cf20f34e260405e523acab"
+    },
+    "1firuis": {
+      "clubId": "1firuis",
+      "asset": "assets/club-logos/overrides/1firuis.png",
+      "status": "override",
+      "sha256": "fb59d2c3c0f0cf57b477623c06e841c3bd47be6eaf7af55ab5037ffee106111b"
+    },
+    "1ieefvu": {
+      "clubId": "1ieefvu",
+      "asset": null,
+      "status": "missing"
+    },
+    "184fuvr": {
+      "clubId": "184fuvr",
+      "asset": "assets/club-logos/overrides/184fuvr.png",
+      "status": "override",
+      "sha256": "600e22c8d1b70d384cab537c087ffb4cdc59e07480f784bdffc6adaddde8285e"
+    },
+    "0g9u6s1": {
+      "clubId": "0g9u6s1",
+      "asset": "assets/club-logos/overrides/0g9u6s1.png",
+      "status": "override",
+      "sha256": "7bb224760eea5f36b4ffd7b5c9d5bb4e2e3ecd78d62e43246787eddc90672197"
+    },
+    "11s2uqh": {
+      "clubId": "11s2uqh",
+      "asset": "assets/club-logos/overrides/11s2uqh.png",
+      "status": "override",
+      "sha256": "492642506d8576acc1637489c21be5d510be8efbe9606222f3ebf22fcab1f89d"
+    },
+    "1gd4pey": {
+      "clubId": "1gd4pey",
+      "asset": "assets/club-logos/overrides/1gd4pey.png",
+      "status": "override",
+      "sha256": "a4e1b83985362a13245f70cfc845f9288c3adbce18e5e45e63dc5371f8d3af62"
+    },
+    "1kd3qes": {
+      "clubId": "1kd3qes",
+      "asset": "assets/club-logos/overrides/1kd3qes.png",
+      "status": "override",
+      "sha256": "0385723a7808b646096e11c0c5077c46628700516e0135078b26c0a6bfb79828"
+    },
+    "1rff314": {
+      "clubId": "1rff314",
+      "asset": "assets/club-logos/overrides/1rff314.png",
+      "status": "override",
+      "sha256": "d3adb9e777a17fef26519427ae16ac97c62ebccd0256a1f1675742688fd31f50"
+    },
+    "0c4lr57": {
+      "clubId": "0c4lr57",
+      "asset": "assets/club-logos/overrides/0c4lr57.png",
+      "status": "override",
+      "sha256": "1a0cd7485140020a90dbb9b89440d3023a7f8c687933b0658f0ecdf80009b2e0"
+    },
+    "1ffvokm": {
+      "clubId": "1ffvokm",
+      "asset": "assets/club-logos/overrides/1ffvokm.png",
+      "status": "override",
+      "sha256": "ef13f4ae50667b7c5eaf85667b1f2329ec3e3bb071bee0c501a9e18f75ddd4e4"
+    },
+    "0wox617": {
+      "clubId": "0wox617",
+      "asset": "assets/club-logos/overrides/0wox617.png",
+      "status": "override",
+      "sha256": "479af18805222fc45ede85a4590498b62f03524a47adfbea406bdba21064d302"
+    },
+    "08jowf3": {
+      "clubId": "08jowf3",
+      "asset": "assets/club-logos/overrides/08jowf3.png",
+      "status": "override",
+      "sha256": "6ee1ddaf6a352fc790f2d5f4c1db306950c2b0799a70efb294f57612f50089ec"
+    },
+    "0v7ucet": {
+      "clubId": "0v7ucet",
+      "asset": "assets/club-logos/overrides/0v7ucet.png",
+      "status": "override",
+      "sha256": "afb177b64b8033dbfdc13735a2d8976e9784b9f4d7aa790f53bb07abb8769106"
+    },
+    "0jkvdbu": {
+      "clubId": "0jkvdbu",
+      "asset": "assets/club-logos/overrides/0jkvdbu.png",
+      "status": "override",
+      "sha256": "44eb126d7d610dfebb327e277bfee94f9a0ee73cc266e2aa067985be0bbcffba"
+    },
+    "1ehf4g9": {
+      "clubId": "1ehf4g9",
+      "asset": "assets/club-logos/overrides/1ehf4g9.png",
+      "status": "override",
+      "sha256": "357890fac20f3fbdf153956e6b486ea0f4e51bb7165f8363af2d87563fc1dede"
+    },
+    "1t76a9j": {
+      "clubId": "1t76a9j",
+      "asset": "assets/club-logos/overrides/1t76a9j.png",
+      "status": "override",
+      "sha256": "494a73dc1e3b405006ff3ea679f092ac30cfd200f4142ed0ee4cd5c6627e815e"
+    }
+  }
+}

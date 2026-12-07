@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>SGHNMS Hallenanzeige – Entwicklungsvorschau</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#08090c">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #08090c;
+  --card: #13161d;
+  --ln: #2a3140;
+  --text: #f3f5f8;
+  --muted: #9aa4b8;
+  --red: #ff3333;
+  --red-bg: rgba(255, 51, 51, 0.14);
+  --yel: #ffd400;
+  --yel-bg: rgba(255, 212, 0, 0.14);
+  --grn: #19e053;
+  --grn-bg: rgba(25, 224, 83, 0.16);
+  --org: #ff911a;
+  --blu: #3b82f6;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  line-height: 1.35;
+}
+
+/* Form Elements & Touch Targets */
+button, input, select {
+  font: inherit;
+  color: var(--text);
+  background: #222733;
+  border: 1.5px solid #384154;
+  border-radius: 9px;
+  padding: 9px 13px;
+  min-height: 42px;
+  transition: transform 0.06s ease, background-color 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+button {
+  cursor: pointer;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  user-select: none;
+}
+button:hover { border-color: #56637e; background: #29303f; }
+button:active { transform: scale(0.97); }
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--blu);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+}
+
+/* Color Variants */
+.g { background: #0e6029; border-color: var(--grn); color: #fff; }
+.g:hover { background: #127834; border-color: #45f076; }
+.r { background: #7f1414; border-color: var(--red); color: #fff; }
+.r:hover { background: #9c1919; border-color: #ff6666; }
+.y { background: #665400; border-color: var(--yel); color: #fff; }
+.y:hover { background: #806a00; border-color: #ffe24d; }
+.o { background: #803c00; border-color: var(--org); color: #fff; }
+.o:hover { background: #9e4a00; border-color: #ffaa4d; }
+.b { background: #173d7a; border-color: var(--blu); color: #fff; }
+.b:hover { background: #1e4f9e; border-color: #60a5fa; }
+
+/* Kompaktes Layout Bedienpult */
+#C {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 10px;
+  display: grid;
+  gap: 10px;
+}
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: var(--card);
+  border: 1.5px solid var(--ln);
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+.topbar-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 800;
+}
+.topbar button {
+  padding: 7px 11px;
+  min-height: 36px;
+  font-size: 13px;
+}
+.badge {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #222733;
+  border: 1px solid #3a4356;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.card {
+  background: var(--card);
+  border: 1.5px solid var(--ln);
+  border-radius: 12px;
+  padding: 12px;
+}
+.card-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.card h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 820px) { .two { grid-template-columns: 1fr; } }
+
+/* Spieluhr Status-Codierung (Laufend vs. Pausiert) */
+#clock-card {
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  border-width: 2px;
+  padding: 12px 14px;
+}
+#clock-card.is-running {
+  background: linear-gradient(180deg, rgba(25, 224, 83, 0.14) 0%, var(--card) 100%);
+  border-color: var(--grn);
+  box-shadow: 0 0 20px rgba(25, 224, 83, 0.14);
+}
+#clock-card.is-stopped {
+  background: linear-gradient(180deg, rgba(255, 51, 51, 0.12) 0%, var(--card) 100%);
+  border-color: var(--red);
+}
+.clock-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 2px 0 10px;
+}
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+.is-running .status-pill {
+  background: var(--grn-bg);
+  color: var(--grn);
+  border: 1.5px solid var(--grn);
+}
+.is-stopped .status-pill {
+  background: var(--red-bg);
+  color: var(--red);
+  border: 1.5px solid var(--red);
+}
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.is-running .status-dot { animation: pulse 1.2s infinite; }
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.8); }
+}
+#ct {
+  font: 800 62px/1 "Consolas", "SFMono-Regular", Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 2px;
+  transition: color 0.2s ease;
+}
+.is-running #ct { color: var(--grn); text-shadow: 0 0 18px rgba(25, 224, 83, 0.28); }
+.is-stopped #ct { color: var(--red); }
+
+button.big-clock {
+  font-size: 19px;
+  padding: 12px 28px;
+  min-width: 165px;
+  min-height: 54px;
+  border-radius: 10px;
+}
+.clock-controls {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.clock-sub {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--ln);
+  font-size: 13px;
+  color: var(--muted);
+}
+.clock-sub input, .clock-sub button {
+  min-height: 36px;
+  padding: 5px 10px;
+  font-size: 13px;
+}
+
+/* Einklappbare Spielphase */
+details.phase-box {
+  background: var(--card);
+  border: 1.5px solid var(--ln);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+details.phase-box summary {
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+details.phase-box summary::-webkit-details-marker { display: none; }
+details.phase-box[open] summary { margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--ln); }
+.ph button {
+  flex: 1 1 auto;
+  min-width: 110px;
+  padding: 9px 10px;
+  min-height: 38px;
+  font-size: 13px;
+  background: #1b202a;
+}
+.ph button.on {
+  background: #0e6029;
+  border-color: var(--grn);
+  color: #fff;
+}
+
+/* Team-Karten */
+.team-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.team-card.heim { border-top: 4px solid #3b82f6; }
+.team-card.gast { border-top: 4px solid #f59e0b; }
+
+.score-box {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  background: #0d1016;
+  border: 1.5px solid var(--ln);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+.sc {
+  font: 800 48px/1 "Consolas", monospace;
+  font-variant-numeric: tabular-nums;
+  min-width: 78px;
+  text-align: center;
+  color: #fff;
+}
+.btn-goal-plus {
+  min-height: 54px;
+  font-size: 19px;
+  border-radius: 10px;
+}
+.btn-goal-minus {
+  min-height: 54px;
+  font-size: 19px;
+  border-radius: 10px;
+}
+
+.action-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 8px;
+  align-items: stretch;
+}
+@media (max-width: 480px) {
+  .action-grid { grid-template-columns: 1fr 1fr; }
+  .action-grid input { grid-column: span 2; }
+}
+
+.pl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 4px;
+}
+.pl span {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 5px 9px;
+  background: var(--yel-bg);
+  border: 1.5px solid var(--yel);
+  border-radius: 8px;
+  color: var(--yel);
+  font: 700 18px/1 "Consolas", monospace;
+}
+.pl button {
+  min-height: 26px;
+  padding: 2px 7px;
+  font-size: 13px;
+  background: #332a00;
+  border-color: var(--yel);
+}
+
+/* TEAM-TIME-OUT KARTE */
+.to-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  padding: 16px 14px;
+}
+.to-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #f3f5f8;
+}
+.to-pill-icon {
+  display: inline-block;
+  width: 6px;
+  height: 15px;
+  border-radius: 99px;
+  background: var(--yel);
+}
+.to-status {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--yel);
+}
+
+/* Shortcuts & Zusatzbereich */
+.kbd {
+  display: inline-block;
+  padding: 2px 6px;
+  font: 700 11px/1.2 "Consolas", monospace;
+  color: #e2e8f0;
+  background: #262d3d;
+  border: 1px solid #475569;
+  border-bottom-width: 2px;
+  border-radius: 5px;
+}
+.shortcut-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--muted);
+  background: #0e1117;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--ln);
+}
+.shortcut-bar.disabled { opacity: 0.45; }
+.toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--text);
+  user-select: none;
+}
+.toggle-label input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  margin: 0;
+  accent-color: var(--grn);
+  cursor: pointer;
+}
+
+#lg {
+  max-height: 170px;
+  overflow: auto;
+  font: 13px/1.45 "Consolas", monospace;
+  color: #cbd5e1;
+  background: #0d1016;
+  border: 1px solid var(--ln);
+  border-radius: 9px;
+  padding: 8px 10px;
+}
+#lg div { padding: 2px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+textarea {
+  width: 100%;
+  height: 85px;
+  background: #0d1016;
+  color: #cbd5e1;
+  border: 1px solid var(--ln);
+  border-radius: 9px;
+  padding: 8px;
+  margin-top: 8px;
+  font-family: monospace;
+}
+
+/* MODAL FÜR NEUES SPIEL (TEAMNAMEN & LOGOS EINRICHTEN) */
+.modal-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+.modal-backdrop.open { display: flex; }
+.modal-box {
+  background: var(--card);
+  border: 2px solid #475569;
+  border-radius: 14px;
+  max-width: 760px;
+  max-height: 92dvh;
+  overflow: auto;
+  width: 100%;
+  padding: 18px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+  display: grid;
+  gap: 14px;
+}
+.modal-box h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: #fff;
+}
+.modal-team {
+  background: #0e1117;
+  border: 1.5px solid var(--ln);
+  border-radius: 10px;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+}
+
+/* ================= ANZEIGETAFEL (ZWEITER BILDSCHIRM) ================= */
+#D {
+  display: none;
+  height: 100vh;
+  padding: 1.5vmin 3vmin;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #000;
+  overflow: hidden;
+  position: relative;
+}
+.disp #C { display: none; }
+.disp #D { display: flex; }
+.disp body { overflow: hidden; }
+#dph {
+  text-align: center;
+  color: var(--grn);
+  font: 800 5vmin/1 Arial, sans-serif;
+  letter-spacing: 0.5vmin;
+  text-transform: uppercase;
+}
+.tr {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2vmin;
+}
+.tm {
+  display: flex;
+  align-items: center;
+  gap: 2vmin;
+  flex: 1;
+  min-width: 0;
+}
+.tm.R { justify-content: flex-end; }
+.tm img {
+  height: 17vmin;
+  width: 17vmin;
+  object-fit: contain;
+  flex: none;
+}
+.tm span {
+  font: 800 7vmin/1.05 Arial, sans-serif;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.R span { text-align: right; }
+#dsc {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 3vmin;
+  font: 800 26vmin/1 "Arial Narrow", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+#dsc i { font-style: normal; font-size: 19vmin; }
+#dclk {
+  text-align: center;
+  color: var(--red);
+  font: 800 22vmin/1 "Consolas", "Courier New", monospace;
+  font-variant-numeric: tabular-nums;
+}
+.dp { min-height: 7vmin; text-align: center; }
+#dmid {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 2vmin;
+  align-items: center;
+  flex: 1;
+  min-height: 0;
+}
+#dcen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.pc {
+  display: flex;
+  flex-direction: column;
+  gap: 3.4vmin;
+  align-items: flex-start;
+  min-width: 0;
+}
+.pc.R { align-items: flex-end; }
+.pc span {
+  position: relative;
+  display: block;
+  font: 800 14vmin/1 Consolas, "Courier New", monospace;
+  color: var(--yel);
+  margin: 0;
+  padding: 1vmin 2vmin;
+  border: 0.5vmin solid var(--yel);
+  border-radius: 1.5vmin;
+  background: #1a1500;
+  white-space: nowrap;
+}
+.pc span i {
+  position: absolute;
+  left: 1.5vmin;
+  top: -2.7vmin;
+  background: #000;
+  color: #fff;
+  font: 800 4.4vmin/1 Arial, sans-serif;
+  padding: 0 0.8vmin;
+}
+.dots {
+  font-size: 5vmin;
+  color: var(--grn);
+  text-align: center;
+  letter-spacing: 1vmin;
+}
+#tob {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: var(--yel);
+  color: #000;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2vmin 4vmin;
+  z-index: 5;
+  text-transform: uppercase;
+  font-family: Arial, sans-serif;
+}
+#tob .t1 { font: 800 9vmin/1.1 Arial, sans-serif; letter-spacing: 0.6vmin; }
+#tob .t2 { font: 800 15vmin/1.1 Arial, sans-serif; overflow-wrap: anywhere; max-width: 100%; }
+#tob b { display: block; font: 800 52vmin/1 "Arial Narrow", Arial, sans-serif; font-variant-numeric: tabular-nums; }
+
+/* Vollbild-Start-Overlay auf der Anzeigetafel (falls Browser Vollbild bei Fensteröffnung blockiert) */
+#fs-prompt {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.92);
+  z-index: 20;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5vmin;
+  text-align: center;
+  padding: 4vmin;
+}
+#fs-prompt.show { display: flex; }
+#fs-prompt div { font: 800 4.2vmin/1.25 Arial, sans-serif; color: #fff; }
+#fs-prompt button { font: 800 3.6vmin/1 Arial, sans-serif; padding: 2.2vmin 4.5vmin; border-radius: 1.5vmin; }
+
+@media print {
+  body { background: #fff; color: #000; }
+  .np { display: none !important; }
+  #pr { display: block !important; }
+}
+#pr { display: none; color: #000; font: 14px monospace; }
+
+#sponsor-controls[hidden] { display:none !important; }
+#sponsor-audio-unlock { display:none; position:absolute; z-index:10; bottom:2vh; right:2vw; }
+/* Sponsorenfläche oben, Anzeigetafel unten – angelehnt an die Vorlage */
+#D { display:none; height:100vh; height:100dvh; padding:0; gap:0; background:#000; overflow:hidden; }
+.disp #D { display:flex; }
+#sponsor-stage { position:relative; height:73%; flex:0 0 73%; overflow:hidden; background:#080a0e; display:flex; align-items:center; justify-content:center; border-bottom:3px solid #a1121b; }
+#sponsor-stage img, #sponsor-stage video, #sponsor-stage canvas { display:none; width:100%; height:100%; object-fit:contain; }
+#sponsor-stage canvas { width:auto; height:auto; max-width:100%; max-height:100%; }
+#sponsor-empty { color:#727985; font:600 3vmin/1.4 Arial,sans-serif; text-align:center; padding:3vmin; }
+#scoreboard { flex:1; min-height:0; position:relative; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.18fr) minmax(0,1fr); background:#080808; color:white; padding:0.7vh 2vw; overflow:hidden; }
+.score-team { min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:space-between; }
+.score-team.right { align-items:center; }
+.penrow { width:100%; min-height:5vh; max-height:9vh; display:flex; flex-wrap:wrap; justify-content:center; align-content:flex-start; gap:0.3vw 1vw; overflow:hidden; }
+.pc span { display:inline-flex; align-items:center; gap:0.3em; position:static; padding:0; border:0; background:none; color:var(--yel); font:700 min(4.2vh,2.6vw)/1.1 Arial,sans-serif; white-space:nowrap; }
+.pc span i { position:static; background:none; padding:0; color:var(--yel); font:inherit; font-style:normal; }
+.score-team .tm { flex:1; width:100%; min-height:0; display:flex; align-items:center; justify-content:center; gap:1vw; }
+.score-team .tm img { width:min(11vw,15vh); height:min(11vw,15vh); object-fit:contain; }
+.score-team .tm span { font:800 min(3vh,2.2vw)/1.1 Arial,sans-serif; overflow-wrap:anywhere; max-height:11vh; overflow:hidden; }
+.score-center { min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+#dclk { color:var(--red); font:700 min(8.5vh,5.4vw)/0.95 Arial,sans-serif; font-variant-numeric:tabular-nums; }
+#dsc { display:flex; align-items:center; justify-content:center; gap:1.1vw; font:700 min(13vh,8vw)/0.95 Arial,sans-serif; }
+#dsc i { font:700 min(3.8vh,2.3vw)/1 Arial,sans-serif; font-style:normal; min-width:3vw; text-align:center; }
+#dph { display:none; }
+.score-dots { min-height:3vh; color:#ffd400; font:700 min(3vh,2vw)/1 Arial,sans-serif; letter-spacing:0.45vw; }
+#dts { display:none; }
+#tob { inset:0; background:#ffd400; z-index:5; }
+#tob .t1 { font-size:7vmin; } #tob .t2 { font-size:10vmin; } #tob b { font-size:29vmin; }
+.sponsor-help { font-size:13px; color:var(--muted); line-height:1.45; }
+#sponsor-list { display:grid; gap:5px; margin:10px 0; }
+.sponsor-item { display:flex; gap:6px; align-items:center; padding:6px 8px; border:1px solid var(--ln); border-radius:7px; background:#0d1016; }
+.sponsor-item span { flex:1; min-width:0; overflow-wrap:anywhere; font-size:13px; }
+.sponsor-item button { min-height:32px; padding:3px 8px; }
+@media (max-width:600px) { #scoreboard { grid-template-columns:1fr 1.2fr 1fr; } .score-team .tm { flex-direction:column; gap:0; } }
+
+#D[data-mode="sponsors"] #sponsor-stage {height:100%;flex:1 1 100%;border:0;}
+#D[data-mode="sponsors"] #scoreboard {display:none;}
+#D[data-mode="scoreboard"] #sponsor-stage {display:none;}
+#D[data-mode="scoreboard"] #scoreboard {flex:1 1 100%;align-items:center;}
+#D[data-mode="scoreboard"] #dsc b {font-size:clamp(6rem,23vmin,30rem);}
+#D[data-mode="scoreboard"] #dclk {font-size:14vmin;}
+#D[data-mode="scoreboard"] .score-team .tm {font-size:5vmin;}
+#D[data-mode="scoreboard"] .score-team .tm img {width:15vmin;height:15vmin;object-fit:contain;}
+</style>
+<style>
+#goal-overlay[hidden]{display:none!important}
+#goal-overlay{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:1.5vh;padding:3vmin;color:white;background:radial-gradient(ellipse at 50% 35%,#263d6e 0%,#111b36 48%,#08090c 100%);overflow:hidden}
+#goal-overlay::before{content:"";position:absolute;inset:-40%;background:repeating-linear-gradient(115deg,transparent 0 10%,#ffffff0d 11% 12%,transparent 13% 22%);animation:goalSweep 4s linear both;pointer-events:none}
+#goal-overlay #goal-logo{display:block;width:min(27vh,30vw);height:min(27vh,30vw);object-fit:contain;filter:drop-shadow(0 10px 24px #0008);position:relative}
+#goal-overlay #goal-logo[hidden]{display:none}
+@font-face{font-family:'SGHNMS Edo';src:url('./assets/fonts/edo-sz/v2/edosz.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
+#goal-overlay .goal-word{font:400 clamp(42px,12vmin,180px)/.95 'SGHNMS Edo',Arial,sans-serif;letter-spacing:.04em;text-shadow:0 6px 24px #000a;position:relative}
+#goal-overlay .goal-club{font:800 clamp(18px,4.2vmin,64px)/1.1 Arial,sans-serif;position:relative}
+#goal-overlay .goal-rule{width:24%;height:6px;background:#d92436;position:relative}
+#goal-overlay.goal-motion .goal-word{animation:goalPop .55s cubic-bezier(.15,.85,.25,1.15) both}
+#goal-overlay.goal-motion .goal-club,#goal-overlay.goal-motion #goal-logo{animation:goalIn .65s ease-out both}
+@keyframes goalPop{from{transform:scale(.62);opacity:.2}to{transform:scale(1);opacity:1}}
+@keyframes goalIn{from{transform:translateY(25px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes goalSweep{from{transform:translateX(-20%)}to{transform:translateX(20%)}}
+@media(prefers-reduced-motion:reduce){#goal-overlay::before,#goal-overlay.goal-motion *{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="session-gate" role="status" style="padding:12px;background:#172235;color:white">Session wird eingerichtet …</div>
+<div id="connection-status" role="status" style="color:#ffb84d;text-align:center"></div>
+
+<div id="C" inert>
+  <div class="np" style="display:contents">
+    
+    <!-- KOMPAKTE TOPBAR -->
+    <div class="topbar">
+      <div class="topbar-title">
+        <span>SGHNMS Hallenanzeige (Preview)</span>
+        <span class="badge" id="top-badge">Pause</span>
+      </div>
+      <div class="row">
+        <button class="r" onclick="openNewGameModal()">Neues Spiel</button>
+        <button class="b" onclick="openD()">📺 Anzeigetafel</button>
+        <button id="sponsor-toggle" type="button" aria-controls="sponsor-controls" aria-expanded="false" onclick="toggleSponsorControls()">📺 Sponsoren &amp; Medien</button>
+        <button onclick="fs()">⛶ Vollbild</button>
+      </div>
+    </div>
+
+
+    <div class="card np" id="sponsor-controls" hidden>
+      <div class="card-hdr"><h2>📺 Sponsoren &amp; Medien</h2><button type="button" onclick="toggleSponsorControls(false)" aria-label="Sponsoren und Medien schließen">✕</button></div>
+      <p class="sponsor-help">Die zentrale SG-Playlist startet automatisch. Weitere Bilder, Videos und PDF-Dateien können pro Session ergänzt werden. PDF-Seiten werden lokal in Bildfolien umgewandelt (max. 32 MiB / 50 Seiten pro PDF).</p>
+      <div class="row"><label class="toggle-label"><input id="sponsor-standard" type="checkbox" checked onchange="updateSponsorSettings()"> SG-Standardplaylist</label>
+      <label>Anzeige <select id="display-mode" onchange="updateSponsorSettings()"><option value="auto">Automatisch</option><option value="combined">Spielstand + Sponsoren</option><option value="scoreboard">Nur Spielstand</option><option value="sponsors">Nur Sponsoren</option></select></label></div>
+      <div class="row">
+        <input type="file" id="sponsor-files" multiple accept="image/*,video/*,application/pdf,.pdf" onchange="sponsorAdd(this)" style="max-width:100%">
+        <label class="toggle-label">Anzeige je Bild: <input id="sponsor-seconds" type="number" min="1" max="600" value="10" style="width:75px" onchange="sponsorUpdate()"> Sek.</label>
+        <label class="toggle-label"><input id="sponsor-sound" type="checkbox" onchange="sponsorSoundChanged()"> Videoton einschalten</label>
+        <button onclick="sponsorNext()">⏭ Nächstes Medium / nächste Seite</button>
+        <button onclick="sponsorClear()">Zusätzliche Medien entfernen</button>
+      </div>
+      <div id="sponsor-list"><div class="sponsor-help">Noch keine Medien ausgewählt.</div></div>
+      <div class="sponsor-help">Zusätzliche Medien werden lokal pro Session gespeichert. Teamsponsoren werden automatisch anhand der gewählten Begegnung zugeordnet. Die Wiedergabe von Videoformaten hängt vom Browser und den verwendeten Codecs ab. Falls der Browser den Ton blockiert, auf der Anzeigetafel auf „Videoton aktivieren“ klicken. Die Tonausgabe hängt von den Sound-Einstellungen des Computers ab.</div>
+      <div id="sponsor-status" role="status" class="sponsor-help" style="margin-top:6px"></div>
+      <div id="sponsor-import-status" role="status" class="sponsor-help"></div>
+      <div id="media-storage-status" role="status" class="sponsor-help"></div>
+      <div id="offline-status" role="status" class="sponsor-help">Offline-Paket wird geprüft …</div>
+      <div id="offline-fixtures" class="sponsor-help"></div>
+    </div>
+
+    <!-- SPIELUHR (KOMPAKT & KLARE FARBCODIERUNG) -->
+    <div class="card is-stopped" id="clock-card">
+      <div class="card-hdr">
+        <h2>Spieluhr</h2>
+        <div id="sig" style="color:var(--muted); font-weight:700; font-size:13px"></div>
+      </div>
+
+      <div class="clock-main">
+        <div class="status-pill" id="status-pill">
+          <span class="status-dot"></span>
+          <span id="cph">1. Halbzeit · PAUSE</span>
+        </div>
+        <div id="ct">00:00</div>
+      </div>
+
+      <div class="clock-controls">
+        <button class="g big-clock" id="btn-start" onclick="go(1)">▶ START</button>
+        <button class="r big-clock" id="btn-stop" onclick="go(0)">⏸ PAUSE</button>
+      </div>
+
+      <div id="hint" style="text-align:center; color:var(--yel); font-weight:700; font-size:13px; min-height:18px; margin-bottom:4px"></div>
+
+      <div class="clock-sub">
+        <div class="row">
+          <span>Zeit:</span>
+          <input id="ti" style="width:110px" inputmode="decimal" placeholder="z.B. 18:34" onkeydown="if(event.key==='Enter')setT()">
+          <button onclick="setT()">Setzen</button>
+        </div>
+        <div class="row">
+          <span>Halbzeit (Min.):</span>
+          <input id="hl" type="number" min="1" max="60" value="30" style="width:72px" onchange="setH()">
+        </div>
+      </div>
+    </div>
+
+    <!-- EINKLAPPBARE SPIELPHASE -->
+    <details class="phase-box" id="phase-details">
+      <summary>
+        <span>Spielphase &amp; Pause (läuft automatisch)</span>
+        <span class="row">
+          <span class="badge" id="phase-summary-badge" style="color:var(--grn); border-color:var(--grn)">1. Halbzeit</span>
+          <span style="font-size:11px; color:var(--muted)">▼ Ein-/Ausblenden</span>
+        </span>
+      </summary>
+      <div class="row ph" id="phb"></div>
+      <div class="row" style="margin-top:10px; justify-content:space-between">
+        <div class="row">
+          <span style="font-size:13px; color:var(--muted)">Pausenlänge (Min.):</span>
+          <input id="pm" type="number" min="1" max="30" value="10" style="width:72px; min-height:36px; padding:5px 8px" onchange="setPm()">
+        </div>
+        <div class="row">
+          <span id="pzs" style="color:var(--grn); font-weight:700; font-size:13px"></span>
+          <button id="pzb" class="r" style="display:none; min-height:36px; padding:6px 10px; font-size:13px" onclick="pzEnd()">Pause abbrechen → 2. Halbzeit</button>
+        </div>
+      </div>
+    </details>
+
+    <!-- HEIM & GAST -->
+    <div class="two">
+      <!-- HEIM -->
+      <div class="card team-card heim">
+        <div class="card-hdr">
+          <h2>Heim</h2>
+          <span class="badge" style="color:#60a5fa; border-color:#3b82f6">Heim</span>
+        </div>
+        <div class="row">
+          <input id="nh" oninput="nm('h',this.value)" placeholder="Teamname Heim" style="flex:1; font-weight:700; font-size:16px">
+        </div>
+        <div class="score-box">
+          <button class="r btn-goal-minus" onclick="gl('h',-1)">Tor −</button>
+          <div class="sc" id="sh">0</div>
+          <button class="g btn-goal-plus" onclick="gl('h',1)">Tor +</button>
+        </div>
+        <div class="action-grid">
+          <button class="y" onclick="tout('h')">⏱ Timeout</button>
+          <button class="o" onclick="pen('h')">⏱ 2-Min</button>
+          <input id="nrh" placeholder="Nr." inputmode="numeric" style="width:88px" onkeydown="if(event.key==='Enter')pen('h')">
+        </div>
+        <div class="pl" id="ph"></div>
+        <details style="color:var(--muted); font-size:12.5px">
+          <summary style="cursor:pointer; user-select:none">Vereinslogo anpassen</summary>
+          <div class="row" style="margin-top:6px">
+            <input type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" onchange="logo('h',this)" style="flex:1; min-width:160px; padding:6px; min-height:36px">
+            <button onclick="nolg('h')" style="min-height:36px; padding:6px 10px">Entfernen</button>
+<input type="url" id="url-h" placeholder="https://verein.de/logo.png" aria-label="Logo URL h" style="flex:1;min-width:160px"><button type="button" onclick="logoUrl('h')">URL übernehmen</button><button type="button" onclick="resetTeam('h')">Automatisch zurücksetzen</button><small id="logo-status-h" role="status"></small>
+          </div>
+        </details>
+      </div>
+
+      <!-- GAST -->
+      <div class="card team-card gast">
+        <div class="card-hdr">
+          <h2>Gast</h2>
+          <span class="badge" style="color:#fbbf24; border-color:#f59e0b">Gast</span>
+        </div>
+        <div class="row">
+          <input id="ng" oninput="nm('g',this.value)" placeholder="Teamname Gast" style="flex:1; font-weight:700; font-size:16px">
+        </div>
+        <div class="score-box">
+          <button class="r btn-goal-minus" onclick="gl('g',-1)">Tor −</button>
+          <div class="sc" id="sg">0</div>
+          <button class="g btn-goal-plus" onclick="gl('g',1)">Tor +</button>
+        </div>
+        <div class="action-grid">
+          <button class="y" onclick="tout('g')">⏱ Timeout</button>
+          <button class="o" onclick="pen('g')">⏱ 2-Min</button>
+          <input id="nrg" placeholder="Nr." inputmode="numeric" style="width:88px" onkeydown="if(event.key==='Enter')pen('g')">
+        </div>
+        <div class="pl" id="pg"></div>
+        <details style="color:var(--muted); font-size:12.5px">
+          <summary style="cursor:pointer; user-select:none">Vereinslogo anpassen</summary>
+          <div class="row" style="margin-top:6px">
+            <input type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" onchange="logo('g',this)" style="flex:1; min-width:160px; padding:6px; min-height:36px">
+            <button onclick="nolg('g')" style="min-height:36px; padding:6px 10px">Entfernen</button>
+<input type="url" id="url-g" placeholder="https://verein.de/logo.png" aria-label="Logo URL g" style="flex:1;min-width:160px"><button type="button" onclick="logoUrl('g')">URL übernehmen</button><button type="button" onclick="resetTeam('g')">Automatisch zurücksetzen</button><small id="logo-status-g" role="status"></small>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- TEAM-TIME-OUT (ZENTRIERTE VOLLBREITE-KARTE) -->
+    <div class="card to-card">
+      <div class="to-title">
+        <span class="to-pill-icon"></span>
+        <span>TEAM-TIME-OUT</span>
+      </div>
+      <div class="to-status" id="tos">kein Time-out aktiv (Heim: 0 · Gast: 0)</div>
+      <button class="y" onclick="toEnd()" style="min-height:42px; padding:9px 20px; font-size:14px">Time-out beenden</button>
+    </div>
+
+    <!-- TASTATUR-SHORTCUTS & HALLENHORN NEBENEINANDER -->
+    <div class="two">
+      <div class="card">
+        <div class="card-hdr">
+          <h2>Tastatur-Shortcuts</h2>
+          <label class="toggle-label">
+            <input type="checkbox" id="kbd-en" onchange="toggleKbd()"> Aktivieren
+          </label>
+        </div>
+        <div class="shortcut-bar" id="shortcut-bar">
+          <span><span class="kbd">Leertaste</span> Start/Pause</span>
+          <span><span class="kbd">1</span> Tor Heim</span>
+          <span><span class="kbd">2</span> Tor Gast</span>
+          <span><span class="kbd">Q</span> 2-Min Heim</span>
+          <span><span class="kbd">W</span> 2-Min Gast</span>
+          <span><span class="kbd">T</span> TO Heim</span>
+          <span><span class="kbd">Z</span> TO Gast</span>
+          <span><span class="kbd">H</span> Horn</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hdr">
+          <h2>Hallenhorn &amp; Ton</h2>
+        </div>
+        <div class="row">
+          <label class="toggle-label"><input type="checkbox" id="sc" onchange="snd2()"> Bedienpult</label>
+          <label class="toggle-label"><input type="checkbox" id="sd" onchange="snd2()"> Anzeigetafel</label>
+          <button class="y" onclick="test()" style="min-height:38px; padding:7px 12px; font-size:13px">🔊 Hallenhorn</button>
+        </div>
+        <div style="color:var(--muted); font-size:12px; margin-top:8px">
+          Für Ton auf dem TV einmal ins Anzeige-Fenster klicken.
+        </div>
+      </div>
+    </div>
+
+    <!-- EREIGNISPROTOKOLL -->
+    <div class="card">
+      <div class="card-hdr">
+        <h2>Ereignisprotokoll</h2>
+        <div class="row">
+          <button onclick="csv()" style="min-height:36px; padding:6px 10px; font-size:13px">CSV kopieren</button>
+          <button onclick="window.print()" style="min-height:36px; padding:6px 10px; font-size:13px">PDF / Drucken</button>
+        </div>
+      </div>
+      <div id="lg"></div>
+      <textarea id="cs" style="display:none"></textarea>
+    </div>
+
+  </div>
+  <div id="pr"></div>
+</div>
+
+<!-- MODAL: NEUES SPIEL EINRICHTEN (HEIM & GAST ANLEGEN) -->
+<div class="modal-backdrop" id="ng-modal" onclick="if(event.target===this)closeNewGameModal()">
+  <div class="modal-box">
+    <div class="row" style="justify-content:space-between">
+      <h3>🤾 Neues Spiel einrichten</h3>
+      <button onclick="closeNewGameModal()" style="min-height:34px; padding:4px 10px">✕</button>
+    </div>
+    <p style="margin:0; font-size:13.5px; color:var(--muted)">
+      Spielstand, Spielzeit, Strafen und Protokoll werden zurückgesetzt. Hier kannst du direkt <b>Heim</b> und <b>Gast</b> sowie deren Logos festlegen:
+    </p>
+    <section class="card" aria-label="Spielplanauswahl">
+      <div class="row"><strong>Spiel aus SG-Spielplan wählen</strong><button type="button" id="fixture-refresh">Aktualisieren</button></div>
+      <div id="fixture-status" role="status" class="sponsor-help">Spielplan wird geladen …</div>
+      <div class="row"><label>Datum <input id="fixture-date" type="date"></label><label>Halle <select id="fixture-venue"><option value="all">Alle Hallen</option></select></label><label class="toggle-label"><input id="fixture-home-only" type="checkbox" checked> Nur SG-Heimspiele</label></div>
+      <label>Begegnung <select id="fixture-select" style="width:100%;margin-top:5px"><option value="">Manuelles Spiel</option></select></label>
+      <p class="sponsor-help" id="fixture-detail"></p>
+      <label>Halbzeit (Min.) <input id="fixture-half" type="number" min="1" max="60" required value="30" style="width:80px"></label>
+    </section>
+    <div class="two">
+      <div class="modal-team" style="border-top: 3px solid #3b82f6">
+        <strong style="color:#60a5fa; font-size:13px; text-transform:uppercase">Heimmannschaft</strong>
+        <input id="m-url-h" type="url" placeholder="Logo-URL (HTTPS, optional)"><input id="m-nh" placeholder="Name Heimmannschaft" style="font-weight:700">
+        <div class="row">
+          <input type="file" id="m-lh" accept="image/png,image/jpeg,image/svg+xml,image/webp" style="flex:1; min-width:140px; padding:6px; min-height:36px; font-size:12px">
+          <label class="toggle-label" style="font-size:12px"><input type="checkbox" id="m-clr-lh"> Logo löschen</label>
+        </div>
+      </div>
+      <div class="modal-team" style="border-top: 3px solid #f59e0b">
+        <strong style="color:#fbbf24; font-size:13px; text-transform:uppercase">Gastmannschaft</strong>
+        <input id="m-url-g" type="url" placeholder="Logo-URL (HTTPS, optional)"><input id="m-ng" placeholder="Name Gastmannschaft" style="font-weight:700">
+        <div class="row">
+          <input type="file" id="m-lg" accept="image/png,image/jpeg,image/svg+xml,image/webp" style="flex:1; min-width:140px; padding:6px; min-height:36px; font-size:12px">
+          <label class="toggle-label" style="font-size:12px"><input type="checkbox" id="m-clr-lg"> Logo löschen</label>
+        </div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:flex-end; margin-top:4px">
+      <button onclick="closeNewGameModal()">Abbrechen</button>
+      <button class="g" onclick="confirmNewGame()">✓ Neues Spiel starten</button>
+    </div>
+  </div>
+</div>
+
+<!-- ANZEIGETAFEL -->
+<div id="D" data-mode="combined">
+  <div id="sponsor-stage">
+    <div id="goal-overlay" hidden aria-live="polite"><img id="goal-logo" alt="SG Handball Neumünster"><div class="goal-word">TOR!</div><div class="goal-rule"></div><div class="goal-club">SG HANDBALL NEUMÜNSTER</div></div>
+    <div id="sponsor-empty">SG-Sponsorenplaylist wird geladen …</div>
+    <img id="sponsor-image" alt="">
+    <canvas id="sponsor-canvas"></canvas>
+    <video id="sponsor-video" playsinline></video>
+    <button id="sponsor-audio-unlock" type="button" onclick="sponsorUnlockAudio(event)">🔊 Videoton aktivieren</button>
+    <div id="tob"></div>
+  </div>
+  <div id="scoreboard">
+    <div class="score-team">
+      <div class="pc penrow" id="dpl"></div>
+      <div class="tm"><img id="lh" alt="" referrerpolicy="no-referrer"><span id="dnh"></span></div>
+      <div class="score-dots" id="dots-h"></div>
+    </div>
+    <div class="score-center">
+      <div id="dph"></div><div id="dclk">00:00</div>
+      <div id="dsc"><b id="dh">0</b><i id="phase-short">1. HZ</i><b id="dg">0</b></div>
+      <div id="dts"></div>
+    </div>
+    <div class="score-team right">
+      <div class="pc penrow" id="dpr"></div>
+      <div class="tm R"><span id="dng"></span><img id="lgg" alt="" referrerpolicy="no-referrer"></div>
+      <div class="score-dots" id="dots-g"></div>
+    </div>
+  </div>
+  <div id="fs-prompt">
+    <div>📺 Vollbild auf 2. Monitor / TV aktivieren</div>
+    <button class="g" onclick="enterDisplayFullscreen()">⛶ Jetzt Vollbild starten</button>
+  </div>
+  <div id="conn" style="display:none; position:absolute; left:1vmin; bottom:0.5vmin; color:#ff2a2a; font:2vmin Arial">Keine Verbindung zum Bedienpult</div>
+</div>
+
+<script type="module" src="./js/app.mjs"></script>
+</body>
+</html>

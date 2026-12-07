@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "version": "171fe83436780d12",
+  "slides": [
+    {
+      "src": "assets/sponsors/slide-01.webp",
+      "seconds": 10,
+      "sha256": "54331d644aa1330be7ffa5fb2bb1168238a68b603160c5d440e3c88f2417d684"
+    },
+    {
+      "src": "assets/sponsors/slide-02.webp",
+      "seconds": 10,
+      "sha256": "3a72e04b3ad7f4b5c07680f20fdb49d64779f48a4224194fb8b0b3833d32dd1b"
+    },
+    {
+      "src": "assets/sponsors/slide-03.webp",
+      "seconds": 10,
+      "sha256": "15d3646726145a67fba81a8cf6c029c20ce053326b20ad69e9730e4339f17a0a"
+    },
+    {
+      "src": "assets/sponsors/slide-04.webp",
+      "seconds": 10,
+      "sha256": "2b0bf192a865644a580c1861092febdb0828b9e846ecb0c281af799b77a723d6"
+    },
+    {
+      "src": "assets/sponsors/slide-05.webp",
+      "seconds": 10,
+      "sha256": "b7137a17276d3f67413b791b492423f9c78c2c01de11d4b146ec9615085a4883"
+    },
+    {
+      "src": "assets/sponsors/slide-06.webp",
+      "seconds": 10,
+      "sha256": "cb482462dc5c2238ebd75077abd74a480e01a65d31a2d69a6be26d0637cc1959"
+    },
+    {
+      "src": "assets/sponsors/slide-07.webp",
+      "seconds": 10,
+      "sha256": "5392938333af1e9ef7f1c6a56d529798bd5b62536ee7dd2c9d042c874caf61bb"
+    },
+    {
+      "src": "assets/sponsors/slide-08.webp",
+      "seconds": 10,
+      "sha256": "1f219dc86ed018c4b2f154d54825331d2d66978c33ad669b7a0c85b2a451367a"
+    },
+    {
+      "src": "assets/sponsors/slide-09.webp",
+      "seconds": 10,
+      "sha256": "7b24a2448b7c1255810642cd93ee76e2d81cccd16c32e0dd549f773f731d57f5"
+    },
+    {
+      "src": "assets/sponsors/slide-10.webp",
+      "seconds": 10,
+      "sha256": "01d8bc8204fa761b82b90d255e03c01bc1b59a9b4181fef9d4107b32923669aa"
+    },
+    {
+      "src": "assets/sponsors/slide-11.webp",
+      "seconds": 10,
+      "sha256": "759dc4daad0ce0ec2f0a5de1fdc4fc414911002bf6c3697250ac6886aeb87f6f"
+    },
+    {
+      "src": "assets/sponsors/slide-12.webp",
+      "seconds": 10,
+      "sha256": "6287ddc9eccf47a0deee61330082637422c5c85679a195dbf26fe4560c240101"
+    },
+    {
+      "src": "assets/sponsors/slide-13.webp",
+      "seconds": 10,
+      "sha256": "2dfb8d760a53763559704e2cff2c344df882fc04b2ca3ee6c41f312b35b7174e"
+    },
+    {
+      "src": "assets/sponsors/slide-14.webp",
+      "seconds": 10,
+      "sha256": "580b5799a4cb3260af1d64cb3882d4d9f1c5f5a81b2f0d7f1a0a5c382f7e5438"
+    },
+    {
+      "src": "assets/sponsors/slide-15.webp",
+      "seconds": 10,
+      "sha256": "ab68c929db3899c5967416d0ee83d526cc9554cfc9792332547650861f7e30f3"
+    },
+    {
+      "src": "assets/sponsors/slide-16.webp",
+      "seconds": 10,
+      "sha256": "5c5f0663ce4f02de370f37541f1bd6480814899a3bf1aa70bcbee4ec8a380afd"
+    },
+    {
+      "src": "assets/sponsors/slide-17.webp",
+      "seconds": 10,
+      "sha256": "0aa78925ec60108c6934efe9f4f44725bec619f324d219adc33a35f4e80d38c8"
+    },
+    {
+      "src": "assets/sponsors/slide-18.webp",
+      "seconds": 10,
+      "sha256": "588471e3bd95f957725bb27234b5047580797fdf8fe7c09f38a3bb7c89ea2384"
+    },
+    {
+      "src": "assets/sponsors/slide-19.webp",
+      "seconds": 10,
+      "sha256": "b03d8ef59fcfefbd714cc1c23b660624a35c46ca286b12fb3b898ebc3e771f1d"
+    },
+    {
+      "src": "assets/sponsors/slide-20.webp",
+      "seconds": 10,
+      "sha256": "5b52a3feafd76820541257f453fb81e0fa8962f7d942e09ee436efad555c0ecb"
+    }
+  ],
+  "teamSponsors": []
+}
