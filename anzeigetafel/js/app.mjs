@@ -1,7 +1,7 @@
 
 import {resolveSession,acquireController,validMessage,shouldOpenNewGame} from './session.mjs';
 import {httpsLogoUrl} from './logo-override.mjs';
-import {validateSponsorPlaylist, sponsorPreferences, displayModeFor,ownTeamId,slidesForTeam,createSponsorImagePlayer} from './sponsor-player.mjs';
+import {validateSponsorPlaylist, sponsorSlideDelay, displayModeFor,ownTeamId,slidesForTeam,createSponsorImagePlayer} from './sponsor-player.mjs';
 import {berlinToday,venuesFor,fixturesFor,canSelect,displayName,fixtureLabel,clubLogo,fetchFixtureSnapshot} from './match-provider.mjs';
 import {setupOffline} from './offline.mjs';
 import {isHomeGoal,createGoalAnimation} from './goal-animation.mjs';
@@ -29,7 +29,7 @@ const D0 = {
   half: 30, t: 0, ts: 0, run: false, ph: 0,
   to: null, tc: { h: 0, g: 0 }, pen: { h: [], g: [] },
   log: [], snd: { c: 1, d: 1 }, kbd: 1, bp: null, pm: 10, pz: null, lv: 0,
-  hasGame:false, sponsor:{enabled:true,seconds:10,sound:false,mode:'auto'}
+  hasGame:false
 };
 
 let S = load(), ac, lb = S.bp ? S.bp.n : 0, DL = { h: '', g: '' }, dlv = -1, sentLv = -1, lastP = 0, dw = null, lastRx = 0, lastReq = 0;
@@ -47,26 +47,16 @@ let sponsorTimer=null, sponsorVersion=0, sponsorSignature='', standardLoad=null;
 const sponsorImages=isD?createSponsorImagePlayer([$('sponsor-image'),$('sponsor-image-next')]):null;
 let sgGoalLogo='';
 const goalAnimation=isD?createGoalAnimation({stage:$('sponsor-stage'),overlay:$('goal-overlay'),logo:$('goal-logo')}):null;
-function playGoal(event){if(isD&&!S.to&&S.ph!==1&&S.ph!==4&&sponsorPreferences(S.sponsor).mode!=='scoreboard')goalAnimation.play(event,sgGoalLogo);}
+function playGoal(event){if(isD&&!S.to&&S.ph!==1&&S.ph!==4)goalAnimation.play(event,sgGoalLogo);}
 if(isD)void fetch(new URL('./data/club-logos.json',location.href),{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(m=>{sgGoalLogo=clubLogo(m,'1yrb3n9');}).catch(()=>{});
-// Migrate the old enable/audio flags without changing the saved display mode or interval.
-function centralSponsorSettings(value){return {...sponsorPreferences(value),enabled:true,sound:false};}
-function updateSponsorSettings(){
-  const cfg=centralSponsorSettings({seconds:Number($('sponsor-seconds').value),mode:$('display-mode').value});
-  S.sponsor=cfg;$('sponsor-seconds').value=cfg.seconds;save();
-}
 function sponsorList(){
   $('sponsor-list').textContent=standardSlides.length?standardSlides.length+' zentrale SG-Sponsorenfolien · Teamsponsoren: '+teamSlides.filter(x=>x.teamIds.includes(S.ownTeamId)).length:'Zentrale SG-Playlist wird geladen / ist nicht verfügbar.';
-}
-function sponsorNext(){
-  if(bc)bc.postMessage(envelope({sponsorNext:true}));
-  else if(dw&&!dw.closed)dw.postMessage(envelope({sponsorNext:true}),location.origin);
 }
 function sponsorStatus(text){try{if(window.opener)window.opener.postMessage(envelope({hbSponsorStatus:text}),location.origin);}catch(e){}}
 function sponsorAdvance(){if(!sponsorFiles.length)return;sponsorIndex=(sponsorIndex+1)%sponsorFiles.length;sponsorShow();}
 function sponsorQueue(force=false){
   if(!isD)return;
-  const cfg=centralSponsorSettings(S.sponsor), central=slidesForTeam(standardSlides,teamSlides,S.ownTeamId), signature=JSON.stringify([cfg.seconds,central.map(x=>x.src)]);
+  const central=slidesForTeam(standardSlides,teamSlides,S.ownTeamId), signature=JSON.stringify(central.map(x=>[x.src,x.seconds]));
   if(force||signature!==sponsorSignature){
     sponsorSignature=signature;sponsorFiles=central;sponsorIndex=0;sponsorShow();
   }
@@ -89,18 +79,17 @@ async function sponsorShow(){
   clearTimeout(sponsorTimer);sponsorTimer=null;
   const empty=$('sponsor-empty');empty.textContent='Sponsorenfläche – keine Medien verfügbar';empty.style.display=sponsorFiles.length?'none':'';
   if(!sponsorFiles.length){sponsorImages.clear();return;}
-  const f=sponsorFiles[sponsorIndex], cfg=sponsorPreferences(S.sponsor);
-  const schedule=(delay=cfg.seconds*1000)=>{if(version===sponsorVersion){clearTimeout(sponsorTimer);sponsorTimer=setTimeout(sponsorAdvance,delay);}};
+  const f=sponsorFiles[sponsorIndex];
+  const schedule=(delay=sponsorSlideDelay(f))=>{if(version===sponsorVersion){clearTimeout(sponsorTimer);sponsorTimer=setTimeout(sponsorAdvance,delay);}};
   const fail=e=>{if(version!==sponsorVersion)return;if(!sponsorImages.hasImage()){empty.style.display='';empty.textContent='Medium kann nicht angezeigt werden';}sponsorStatus('Fehler bei '+f.name+': '+(e?.message||'Format oder Codec nicht unterstützt'));schedule(2000);};
   try{
     await sponsorImages.show(f,location.href);
-    if(version===sponsorVersion){empty.style.display='none';sponsorStatus('Wiedergabe: '+f.name);schedule();}
+    if(version===sponsorVersion){empty.style.display='none';sponsorStatus('');schedule();}
   }catch(e){fail(e);}
 }
 addEventListener('message',e=>{
   const d=e.data;if(e.origin!==location.origin||!accept(d))return;
-  if(isD&&e.source===window.opener&&d.sponsorNext===true)sponsorAdvance();
-  else if(!isD&&e.source===dw&&typeof d.hbSponsorStatus==='string')$('sponsor-status').textContent=d.hbSponsorStatus;
+  if(!isD&&e.source===dw&&typeof d.hbSponsorStatus==='string')$('sponsor-status').textContent=d.hbSponsorStatus;
 });
 
 function load() {
@@ -114,6 +103,7 @@ function load() {
       for (const k of ['h', 'g']) d.pen[k] = (d.pen[k] || []).filter(q => typeof q.end === 'number');
     }
   } catch (e) {}
+  delete d.sponsor; // Retire old locally saved sponsor preferences.
   if (!isD) d.ts = Date.now();
   return d;
 }
@@ -145,6 +135,7 @@ function applyS(x) {
   if (x.L) { DL = x.L; dlv = x.lv; }
   if(S.gameKey!==x.gameKey||x.to||x.ph===1||x.ph===4)goalAnimation?.stop();
   S = x;
+  delete S.sponsor;
   sponsorQueue();
   if (S.lv !== dlv) dlogos();
   render();
@@ -161,7 +152,6 @@ if (bc) bc.onmessage = e => {
   if (!accept(d)) return;
   if (isD) {
     if (d.hb) applyS(d.hb);
-    else if(d.sponsorNext===true)sponsorAdvance();
     else if(d.goalEvent)playGoal(d.goalEvent);
   } else if (d.req) {
     sentLv = -1;
@@ -601,9 +591,9 @@ async function confirmNewGame() {
       return input.url?checkedLogo(input.url):input.autoLogo;
     }));
     if(S!==before || revision!==modalRevision)return;
-    const {snd,kbd,bp,pm,lv,sponsor}=S;
+    const {snd,kbd,bp,pm,lv}=S;
     S=JSON.parse(JSON.stringify(D0));
-    Object.assign(S,{half,snd,kbd,bp,pm,lv:lv+1,ts:Date.now(),t:0,sponsor:centralSponsorSettings(sponsor),hasGame:true});
+    Object.assign(S,{half,snd,kbd,bp,pm,lv:lv+1,ts:Date.now(),t:0,hasGame:true});
     S.gameKey=crypto.randomUUID();S.ownSide=match?.ownSide??null;S.ownTeamId=ownTeamId(match);
     S.matchId=match?.matchId||null; S.fixture=match?{matchId:match.matchId,localDate:match.localDate,localTime:match.localTime,venue:match.venue,rules:match.rules}:null;
     $('hl').value=half;
@@ -849,8 +839,6 @@ if (isD) {
   const connection=()=>{$('connection-status').textContent=navigator.onLine?'':'Offline · Spielsteuerung bleibt lokal.';};
   addEventListener('online',connection);addEventListener('offline',connection);connection();
   void fetchFixtureSnapshot(new URL('./data/scoreboard-fixtures.json',location.href)).then(({data,cached})=>{$('offline-fixtures').textContent=(cached?'Spielplan lokal (älterer Stand): ':'Spielplan gespeichert: ')+data.generatedAt;},()=>{$('offline-fixtures').textContent='Kein lokaler Spielplan verfügbar; manuelle Spiele möglich.';});
-  const cfg=centralSponsorSettings(S.sponsor);S.sponsor=cfg;
-  $('sponsor-seconds').value=cfg.seconds;$('display-mode').value=cfg.mode;
   loadStandardSponsors();
   loadLogos();
   $('phb').innerHTML = PH.map((p, i) => '<button onclick="setPh(' + i + ')">' + p + '</button>').join('');
@@ -919,4 +907,4 @@ if (isD) {
 }
 render();
 
-if(isD){Object.assign(window,{enterDisplayFullscreen,fs});}else{Object.assign(window,{openNewGameModal,openD,updateSponsorSettings,sponsorNext,go,setT,setH,setPm,pzEnd,nm,gl,tout,pen,logo,nolg,logoUrl,resetTeam,toEnd,toggleKbd,snd2,test,csv,closeNewGameModal,confirmNewGame,setPh,dpen,fs});}
+if(isD){Object.assign(window,{enterDisplayFullscreen,fs});}else{Object.assign(window,{openNewGameModal,openD,go,setT,setH,setPm,pzEnd,nm,gl,tout,pen,logo,nolg,logoUrl,resetTeam,toEnd,toggleKbd,snd2,test,csv,closeNewGameModal,confirmNewGame,setPh,dpen,fs});}

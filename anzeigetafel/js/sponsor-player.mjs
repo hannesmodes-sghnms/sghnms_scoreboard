@@ -8,17 +8,13 @@ export function validateSponsorPlaylist(value){
   validateTeamSponsors(value.teamSponsors??[],seen);
   return value;
 }
-export function sponsorPreferences(value){
-  const seconds=Number(value?.seconds);
-  return {enabled:value?.enabled!==false,seconds:Number.isFinite(seconds)&&seconds>=1?Math.max(1,Math.min(600,Math.round(seconds))):10,sound:value?.sound===true,mode:['auto','combined','scoreboard','sponsors'].includes(value?.mode)?value.mode:'auto'};
+// Duration is defined by the validated central playlist, not by session state.
+export function sponsorSlideDelay(slide){
+  return Number.isInteger(slide?.seconds)&&slide.seconds>=1&&slide.seconds<=600?slide.seconds*1000:10000;
 }
 export function displayModeFor(state,hasMedia){
   if(state?.to)return 'combined';
-  const cfg=sponsorPreferences(state?.sponsor);
-  if(cfg.mode==='scoreboard')return 'scoreboard';
   if(!hasMedia)return 'scoreboard';
-  if(cfg.mode==='sponsors')return 'sponsors';
-  if(cfg.mode==='combined')return 'combined';
   return state?.hasGame||state?.run||state?.t>0||state?.h?.g>0||state?.g?.g>0||state?.ph>0?'combined':'sponsors';
 }
 

@@ -734,20 +734,14 @@ textarea {
         <button class="b" onclick="openD()">📺 Anzeigetafel</button>
         <button onclick="fs()">⛶ Vollbild</button>
       </div>
-    </div>
-
-
-    <div class="card np" id="display-controls">
-      <div class="row">
-        <label>Anzeige <select id="display-mode" onchange="updateSponsorSettings()"><option value="auto">Automatisch</option><option value="combined">Spielstand + Sponsoren</option><option value="scoreboard">Nur Spielstand</option><option value="sponsors">Nur Sponsoren</option></select></label>
-        <label>Foliendauer <input id="sponsor-seconds" type="number" min="1" max="600" value="10" style="width:75px" onchange="updateSponsorSettings()"> Sek.</label>
-        <button type="button" onclick="sponsorNext()">⏭ Nächste Folie</button>
+      <div class="sponsor-help" style="flex:1 0 100%;display:flex;flex-wrap:wrap;gap:4px 14px">
+        <span id="offline-status" role="status">Offline-Paket wird geprüft …</span>
+        <span id="offline-fixtures"></span>
+        <span id="sponsor-list"></span>
+        <span id="sponsor-status" role="status"></span>
       </div>
-      <div id="sponsor-list" class="sponsor-help">Zentrale SG-Playlist wird geladen …</div>
-      <div id="sponsor-status" role="status" class="sponsor-help"></div>
-      <div id="offline-status" role="status" class="sponsor-help">Offline-Paket wird geprüft …</div>
-      <div id="offline-fixtures" class="sponsor-help"></div>
     </div>
+
 
     <!-- SPIELUHR (KOMPAKT & KLARE FARBCODIERUNG) -->
     <div class="card is-stopped" id="clock-card">
