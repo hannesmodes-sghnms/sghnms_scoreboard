@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "kind": "pilot-candidate",
-  "sourceRevision": "9e0ed5c0cd9caa17af23c720c9c7e77a6099eeea",
+  "sourceRevision": "ffb02032a7bf9b38fe7cf7261cca64b9d2842c37",
   "offlineVersion": "06629384d8959fff09594bd09116759205f01699aa9fc5fcd213b6777b1b6558",
   "logoSourceCommit": "6a13ec37b59a9399ebbd9d5964dda2b32c720da0",
   "pdfjsVersion": "6.5.438",
   "fontSha256": "bc67cf1c852c6d4ffbb7bc8fb4cd702d293ee49bda3de12c94e3635d80a4d55b",
   "fixtures": {
-    "generatedAt": "2026-12-11T11:57:20.905Z",
+    "generatedAt": "2026-12-11T22:02:36.112Z",
     "count": 130
   },
   "files": [
@@ -1584,7 +1584,7 @@
     {
       "path": "anzeigetafel/data/scoreboard-fixtures.json",
       "bytes": 76546,
-      "sha256": "e91a5bd050077fc59048344cd2735fb9265ae848849ea482a2da00a1e227ad3a"
+      "sha256": "aa7a5a7f5e19a3d64d729ca87f7c3d9a441da42b4fc2979bf919f843d742c137"
     }
   ]
 }
