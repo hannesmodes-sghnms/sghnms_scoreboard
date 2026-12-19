@@ -64,3 +64,11 @@ export async function fetchFixtureSnapshot(url,{fetcher=fetch,storage=localStora
     try{const data=validateFixtures(JSON.parse(storage.getItem(key)));return {data,cached:true};}catch{throw error;}
   }
 }
+
+// Deliberate fixed historical fixture, never dependent on a rolling schedule.
+export const TEST_FIXTURE=Object.freeze({"matchId":"509830","localDate":"2026-11-22","localTime":"13:00","venue":{"id":null,"name":"PESTALOZZI-SCHULE","address":"AM KAMP 5, 24536 NEUMÜNSTER"},"status":{"finished":true,"live":false,"cancelled":false,"postponed":false},"competition":"Kreisoberliga wE Neumünster","competitionScope":"league","home":{"teamId":"87110","clubId":"1yrb3n9","name":"SG HANDBALL NEUMÜNSTER II"},"away":{"teamId":"82491","clubId":"0vigdzt","name":"HSG OHLAU"},"ownSide":"home","ownTeamId":"87110","sgTeamLabel":"WJE 2","rules":{"halfMinutes":20,"periodCount":2,"twoMinutePlayerReduction":false}});
+export function pickerFixtures(payload,filters){
+ return [TEST_FIXTURE,...fixturesFor(payload||{matches:[]},filters).filter(m=>m.matchId!==TEST_FIXTURE.matchId)];
+}
+export function pickerCanSelect(m){return m===TEST_FIXTURE||canSelect(m);}
+export function pickerMatch(payload,id){return id===TEST_FIXTURE.matchId?TEST_FIXTURE:payload?.matches.find(m=>m.matchId===id&&canSelect(m))||null;}

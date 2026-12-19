@@ -2,7 +2,7 @@
 import {resolveSession,acquireController,validMessage,shouldOpenNewGame} from './session.mjs';
 import {httpsLogoUrl} from './logo-override.mjs';
 import {validateSponsorPlaylist, sponsorSlideDelay, displayModeFor,ownTeamId,slidesForTeam,createSponsorImagePlayer} from './sponsor-player.mjs';
-import {berlinToday,venuesFor,fixturesFor,canSelect,displayName,fixtureLabel,clubLogo,fetchFixtureSnapshot} from './match-provider.mjs';
+import {berlinToday,venuesFor,fixturesFor,canSelect,TEST_FIXTURE,pickerFixtures,pickerCanSelect,pickerMatch,displayName,fixtureLabel,clubLogo,fetchFixtureSnapshot} from './match-provider.mjs';
 import {setupOffline} from './offline.mjs';
 import {isHomeGoal,createGoalAnimation} from './goal-animation.mjs';
 import {rosterForTeam,validateMatchRoster} from './roster-provider.mjs';
@@ -602,19 +602,18 @@ function populateVenues(){
 function populateFixtures(){
   const select=$('fixture-select'),old=selectedFixture?.matchId||'';
   select.replaceChildren(new Option('Manuelles Spiel',''));
-  if(!fixtureSnapshot)return;
-  for(const m of fixturesFor(fixtureSnapshot,{date:$('fixture-date').value,venue:$('fixture-venue').value,homeOnly:$('fixture-home-only').checked})){
-    const blocked=!canSelect(m), option=new Option((m.localTime||'Zeit offen')+' · '+fixtureLabel(m,'home')+' – '+fixtureLabel(m,'away')+(blocked?' (nicht auswählbar)':''),m.matchId);
+  for(const m of pickerFixtures(fixtureSnapshot,{date:$('fixture-date').value,venue:$('fixture-venue').value,homeOnly:$('fixture-home-only').checked})){
+    const blocked=!pickerCanSelect(m), option=new Option((m===TEST_FIXTURE?'TEST · 22.11.2026 · ':'')+(m.localTime||'Zeit offen')+' · '+fixtureLabel(m,'home')+' – '+fixtureLabel(m,'away')+(blocked?' (nicht auswählbar)':''),m.matchId);
     option.disabled=blocked;select.add(option);
   }
   if(old&&[...select.options].some(o=>o.value===old&&!o.disabled)){
     select.value=old;
-    selectedFixture=fixtureSnapshot.matches.find(m=>m.matchId===old)||null;
+    selectedFixture=pickerMatch(fixtureSnapshot,old);
   }else if(old)chooseFixture();
 }
 function chooseFixture(){
   const id=$('fixture-select').value;
-  selectedFixture=fixtureSnapshot?.matches.find(m=>m.matchId===id&&canSelect(m))||null;
+  selectedFixture=pickerMatch(fixtureSnapshot,id);
   const m=selectedFixture;
   for(const side of ['h','g']){
     const teamSide=side==='h'?'home':'away';
@@ -623,7 +622,7 @@ function chooseFixture(){
   }
   $('fixture-half').value=m?.rules?.halfMinutes||S.half;
   $('fixture-detail').textContent=m?[
-    m.venue?.name||'Halle unbekannt',m.competition||'Wettbewerb unbekannt',
+    m===TEST_FIXTURE?'Historisches Testspiel · 22.11.2026 · kein offizieller Spielbetrieb':'',m.venue?.name||'Halle unbekannt',m.competition||'Wettbewerb unbekannt',
     m.rules?'2 × '+m.rules.halfMinutes+' Min.':'Spielzeit manuell prüfen',
     m.status.cancelled===null||m.status.postponed===null?'Absage-/Verlegungsstatus nicht verfügbar: Ansetzung vor Ort bestätigen.':''
   ].filter(Boolean).join(' · '):'';
