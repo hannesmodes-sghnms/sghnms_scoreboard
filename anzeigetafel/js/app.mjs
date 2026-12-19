@@ -49,7 +49,7 @@ const sponsorImages=isD?createSponsorImagePlayer([$('sponsor-image'),$('sponsor-
 let roster=[],rosterSource='',rosterGame=null,rosterRequest=0,pendingGoal=null,goalTimer=null;
 function rosterStatus(text){$('roster-status').textContent=text;}
 function sendGoal(scorer=null){
- clearTimeout(goalTimer);const pending=pendingGoal;pendingGoal=null;$('scorer-panel').hidden=true;
+ clearTimeout(goalTimer);const pending=pendingGoal;pendingGoal=null;$('scorer-panel').close();
  if(!pending||pending.game!==S.gameKey||S.to||S.ph===1||S.ph===4)return;
  const msg=envelope({goalEvent:{id:crypto.randomUUID(),at:Date.now(),scorer:scorer?{name:scorer.name,number:scorer.number}:null}});
  try{bc?.postMessage(msg);}catch{}try{if(dw&&!dw.closed)dw.postMessage(msg,location.origin);}catch{}
@@ -60,11 +60,11 @@ function chooseGoal(){
  if(!roster.length||!S.ownSide){sendGoal();return;}
  const list=$('scorer-list');list.replaceChildren();
  for(const player of roster){const b=document.createElement('button');b.type='button';b.textContent=(player.number===null?'':('#'+player.number+' · '))+player.name;b.onclick=()=>sendGoal(player);list.append(b);}
- $('scorer-panel').hidden=false;goalTimer=setTimeout(()=>sendGoal(),4000);
+ $('scorer-panel').showModal();goalTimer=setTimeout(()=>sendGoal(),4000);
 }
 async function loadTeamRoster(){
  const game=S.gameKey,team=S.ownTeamId,request=++rosterRequest;
- clearTimeout(goalTimer);roster=[];rosterSource='';rosterGame=game;pendingGoal=null;$('scorer-panel').hidden=true;
+ clearTimeout(goalTimer);roster=[];rosterSource='';rosterGame=game;pendingGoal=null;$('scorer-panel').close();
  $('fetch-match-roster').disabled=true;
  rosterStatus(team?'Mannschaftskader wird geladen …':'Kein SG-Team ausgewählt');
  if(!team)return;
@@ -405,7 +405,7 @@ function gl(s, d) {
   lg((s === 'h' ? S.h.n : S.g.n) + (d > 0 ? ' Tor (' + S.h.g + ':' + S.g.g + ')' : ' Tor korrigiert (−1)'));
   save();
   if(isHomeGoal(s,d,S.ownSide)&&!S.to&&S.ph!==1&&S.ph!==4)chooseGoal();
-  else if(d<0&&pendingGoal){pendingGoal=null;$('scorer-panel').hidden=true;}
+  else if(d<0&&pendingGoal){pendingGoal=null;$('scorer-panel').close();}
 }
 function nm(s, v) { S[s].n = v; save(); }
 const logoRevision={h:0,g:0};
@@ -471,14 +471,40 @@ function tout(s) {
   save();
 }
 function toEnd() { S.to = null; S.ts = Date.now(); save(); }
-function pen(s) {
-  A();
-  const i = $('nr' + s), n = i.value.trim();
-  S.pen[s].push({ end: Math.floor(S.t / 1000) * 1000 + 120000, nr: n });
-  lg((s === 'h' ? S.h.n : S.g.n) + ' 2-Minuten-Strafe' + (n ? ' (Nr. ' + n + ')' : ''));
-  i.value = '';
-  save();
+let operatorAction=null;
+function closeOperatorAction(){operatorAction=null;$('operator-dialog').close();}
+function openOperatorAction(type,side=null){
+ if(pendingGoal)sendGoal();
+ closeOperatorAction();
+ operatorAction={type,game:S.gameKey,side:null};
+ $('operator-title').textContent=({goal:'Tor hinzufügen',minus:'Tor abziehen',timeout:'Auszeit',penalty:'2-Minuten-Strafe'})[type];
+ $('operator-h').textContent=S.h.n||'Heim';$('operator-g').textContent=S.g.n||'Gast';
+ $('operator-teams').hidden=false;$('operator-players').hidden=true;$('penalty-number').value='';
+ $('operator-dialog').showModal();
+ if(side)selectOperatorTeam(side);
 }
+function selectOperatorTeam(side){
+ if(!operatorAction||operatorAction.game!==S.gameKey){closeOperatorAction();return;}
+ const type=operatorAction.type;
+ if(type!=='penalty'){closeOperatorAction();if(type==='goal')gl(side,1);else if(type==='minus')gl(side,-1);else if(type==='timeout')tout(side);return;}
+ operatorAction.side=side;$('operator-teams').hidden=true;$('operator-players').hidden=false;
+ $('operator-title').textContent='2-Minuten-Strafe · '+S[side].n;
+ const list=$('penalty-list');list.replaceChildren();
+ if(S.ownSide===(side==='h'?'home':'away'))for(const player of roster){
+  if(player.number===null)continue;
+  const b=document.createElement('button');b.type='button';b.textContent='#'+player.number+' · '+player.name;b.onclick=()=>confirmOperatorPenalty(player.number);list.append(b);
+ }
+ $('penalty-number').focus();
+}
+function confirmOperatorPenalty(number=$('penalty-number').value){
+ if(!operatorAction||operatorAction.type!=='penalty'||!operatorAction.side||operatorAction.game!==S.gameKey){closeOperatorAction();return;}
+ const n=String(number).trim();if(n&&!/^\d{1,3}$/.test(n)){ $('penalty-number').reportValidity();return;}
+ const side=operatorAction.side;closeOperatorAction();A();
+ S.pen[side].push({end:Math.floor(S.t/1000)*1000+120000,nr:n});
+ lg(S[side].n+' 2-Minuten-Strafe'+(n?' (Nr. '+n+')':''));
+ save();
+}
+function pen(s){openOperatorAction('penalty',s);}
 function dpen(s, i) { S.pen[s].splice(i, 1); save(); }
 
 /* NEUES SPIEL MODAL (HEIM & GAST DIREKT EINRICHTEN) */
@@ -747,6 +773,12 @@ function render() {
     return;
   }
 
+  for(const s of ['h','g']){
+   const img=$('mini-'+s),src=S[s].hidden?'':S[s].l||BALL;
+   img.hidden=!src;if(src&&img.getAttribute('src')!==src)img.src=src;
+   $('to-dots-'+s).textContent='●'.repeat(S.tc[s])+'○'.repeat(Math.max(0,3-S.tc[s]));
+  }
+  $('operator-timeout').hidden=!v.to;
   // Farbcodierung laufende vs. pausierte Uhr
   const clkCard = $('clock-card');
   clkCard.classList.toggle('is-running', S.run);
@@ -885,6 +917,9 @@ if (isD) {
   addEventListener('online',connection);addEventListener('offline',connection);connection();
   void fetchFixtureSnapshot(new URL('./data/scoreboard-fixtures.json',location.href)).then(({data,cached})=>{$('offline-fixtures').textContent=(cached?'Spielplan lokal (älterer Stand): ':'Spielplan gespeichert: ')+data.generatedAt;},()=>{$('offline-fixtures').textContent='Kein lokaler Spielplan verfügbar; manuelle Spiele möglich.';});
   loadStandardSponsors();
+  $('operator-dialog').addEventListener('cancel',e=>{e.preventDefault();closeOperatorAction();});
+  $('scorer-panel').addEventListener('cancel',e=>{e.preventDefault();sendGoal();});
+  $('penalty-number').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();confirmOperatorPenalty();}});
   $('fetch-match-roster').onclick=fetchMatchRoster;$('scorer-skip').onclick=()=>sendGoal();void loadTeamRoster();
   loadLogos();
   $('phb').innerHTML = PH.map((p, i) => '<button onclick="setPh(' + i + ')">' + p + '</button>').join('');
@@ -905,7 +940,7 @@ if (isD) {
       closeNewGameModal();
       return;
     }
-    if (!S.kbd || $('ng-modal').classList.contains('open')) return;
+    if (!S.kbd || $('ng-modal').classList.contains('open') || $('operator-dialog').open || $('scorer-panel').open) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const tag = document.activeElement && document.activeElement.tagName;
     if (/INPUT|TEXTAREA|SELECT/.test(tag)) return;
@@ -954,4 +989,4 @@ if (isD) {
 }
 render();
 
-if(isD){Object.assign(window,{enterDisplayFullscreen,fs});}else{Object.assign(window,{openNewGameModal,openD,go,setT,setH,setPm,pzEnd,nm,gl,tout,pen,logo,nolg,logoUrl,resetTeam,toEnd,toggleKbd,snd2,test,csv,closeNewGameModal,confirmNewGame,setPh,dpen,fs});}
+if(isD){Object.assign(window,{enterDisplayFullscreen,fs});}else{Object.assign(window,{openOperatorAction,selectOperatorTeam,closeOperatorAction,confirmOperatorPenalty,openNewGameModal,openD,go,setT,setH,setPm,pzEnd,nm,gl,tout,pen,logo,nolg,logoUrl,resetTeam,toEnd,toggleKbd,snd2,test,csv,closeNewGameModal,confirmNewGame,setPh,dpen,fs});}
