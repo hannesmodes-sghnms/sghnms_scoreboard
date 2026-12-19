@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "kind": "pilot-candidate",
-  "sourceRevision": "cabac2b30a1ab6283839a9f871552bd26cbe50db",
-  "offlineVersion": "06629384d8959fff09594bd09116759205f01699aa9fc5fcd213b6777b1b6558",
+  "sourceRevision": "ba51e18015e9b0bdc2e0273221acadd29eab035a",
+  "offlineVersion": "6c0b4944a3238d8a55bfc8baf09a3ac6e4e536eabd933d682be635a90f180aca",
   "logoSourceCommit": "6a13ec37b59a9399ebbd9d5964dda2b32c720da0",
   "pdfjsVersion": "6.5.438",
   "fontSha256": "bc67cf1c852c6d4ffbb7bc8fb4cd702d293ee49bda3de12c94e3635d80a4d55b",
@@ -1413,8 +1413,8 @@
     },
     {
       "path": "anzeigetafel/assets/sponsors/playlist.json",
-      "bytes": 3358,
-      "sha256": "ad6e67ac39844b9df79665f8187cfaf6abe16d8421797a59830c28375fe06415"
+      "bytes": 5739,
+      "sha256": "d8d4b11dcdffb0bf3c8804dec102482fa8f582b2274727d30c0b4a15a773c72f"
     },
     {
       "path": "anzeigetafel/assets/sponsors/slide-01.webp",
@@ -1517,6 +1517,51 @@
       "sha256": "5b52a3feafd76820541257f453fb81e0fa8962f7d942e09ee436efad555c0ecb"
     },
     {
+      "path": "anzeigetafel/assets/sponsors/slide-21.webp",
+      "bytes": 20190,
+      "sha256": "747a1214d5bce3e250b4e0ede5dc24b4e46814616f9294782d804db3ddccbcc1"
+    },
+    {
+      "path": "anzeigetafel/assets/sponsors/teams/boege-soehne.webp",
+      "bytes": 20500,
+      "sha256": "f5025e5ae3e88599ffa10e6951bd453ff71f8be3124589b3adacd87af0295074"
+    },
+    {
+      "path": "anzeigetafel/assets/sponsors/teams/der-blaue-bulle.webp",
+      "bytes": 18664,
+      "sha256": "00e5def77d4723757a77fd54264a610fc1e8d49f09f2c5ef92559d998b2972cb"
+    },
+    {
+      "path": "anzeigetafel/assets/sponsors/teams/elmo-bau.webp",
+      "bytes": 15198,
+      "sha256": "93c8860d343e6547e3a39ac4354f18a19ff5a5b43029f863e65e984818eb941c"
+    },
+    {
+      "path": "anzeigetafel/assets/sponsors/teams/jelle-schilling.webp",
+      "bytes": 19498,
+      "sha256": "44d20bbe4033061a3c24d2dd156beab8cbf2910cb6827ad879abe8f5a913d78f"
+    },
+    {
+      "path": "anzeigetafel/assets/sponsors/teams/lindemann-montageservice.webp",
+      "bytes": 19164,
+      "sha256": "8c0ecc4c952b0458902f8e5772c1635b318c15e588017dfaa53b60ffc64543e8"
+    },
+    {
+      "path": "anzeigetafel/assets/sponsors/teams/maiwald-physiotherapie.webp",
+      "bytes": 19738,
+      "sha256": "829795d24a956b17b7b2731203d8cfc862d97773b8cab65fd7a40d770c330356"
+    },
+    {
+      "path": "anzeigetafel/assets/sponsors/teams/syspoint.webp",
+      "bytes": 17518,
+      "sha256": "238176cb92a4d4e2a3004704ad2e3905ca85794f7462cf51164693311326f709"
+    },
+    {
+      "path": "anzeigetafel/assets/sponsors/teams/vebo-industrieisolierung.webp",
+      "bytes": 19850,
+      "sha256": "089028411f4d1f05064922ed163ae81d7f8084d186be6a83b46860eacc46e9e9"
+    },
+    {
       "path": "anzeigetafel/data/club-logos.json",
       "bytes": 16010,
       "sha256": "f8a7014a329c2cda36d30bdbf9aecf26e66750aedbda2077a6e4ef730e193464"
@@ -1578,8 +1623,8 @@
     },
     {
       "path": "anzeigetafel/offline-worker.js",
-      "bytes": 42593,
-      "sha256": "b51b25b091067c295bc34d7bcf83826b5f691b96662199d772affe8c453714ef"
+      "bytes": 43758,
+      "sha256": "e5ad67b7e114288c32209801ddcf179fd81fa47a441037d0605d5a2450a3003a"
     },
     {
       "path": "anzeigetafel/data/scoreboard-fixtures.json",
