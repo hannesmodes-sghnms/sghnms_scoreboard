@@ -743,6 +743,7 @@ textarea {
     </div>
 
 
+    <div class="card" id="roster-card"><div class="row"><button id="fetch-match-roster" type="button" disabled>Spielkader abrufen</button><span id="roster-status" role="status"></span></div><div id="scorer-panel" hidden><h2>Torschütze auswählen</h2><div id="scorer-list" style="display:flex;flex-wrap:wrap;gap:6px"></div><button id="scorer-skip" type="button">Ohne Torschützen</button></div></div>
     <!-- SPIELUHR (KOMPAKT & KLARE FARBCODIERUNG) -->
     <div class="card is-stopped" id="clock-card">
       <div class="card-hdr">
@@ -988,7 +989,7 @@ textarea {
 <!-- ANZEIGETAFEL -->
 <div id="D" data-mode="combined">
   <div id="sponsor-stage">
-    <div id="goal-overlay" hidden aria-live="polite"><img id="goal-logo" alt="SG Handball Neumünster"><div class="goal-word">TOR!</div><div class="goal-rule"></div><div class="goal-club">SG HANDBALL NEUMÜNSTER</div></div>
+    <div id="goal-overlay" hidden aria-live="polite"><img id="goal-logo" alt="SG Handball Neumünster"><div class="goal-word">TOR!</div><div id="goal-scorer" class="goal-club" hidden></div><div class="goal-rule"></div><div class="goal-club">SG HANDBALL NEUMÜNSTER</div></div>
     <div id="sponsor-empty">SG-Sponsorenplaylist wird geladen …</div>
     <img id="sponsor-image" class="sponsor-slide" data-layer="idle" alt="" decoding="async" aria-hidden="true">
     <img id="sponsor-image-next" class="sponsor-slide" data-layer="idle" alt="" decoding="async" aria-hidden="true">

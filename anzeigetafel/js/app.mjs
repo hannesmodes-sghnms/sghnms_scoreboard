@@ -5,6 +5,7 @@ import {validateSponsorPlaylist, sponsorSlideDelay, displayModeFor,ownTeamId,sli
 import {berlinToday,venuesFor,fixturesFor,canSelect,displayName,fixtureLabel,clubLogo,fetchFixtureSnapshot} from './match-provider.mjs';
 import {setupOffline} from './offline.mjs';
 import {isHomeGoal,createGoalAnimation} from './goal-animation.mjs';
+import {rosterForTeam,validateMatchRoster} from './roster-provider.mjs';
 const gate=document.getElementById('session-gate');
 let session;
 try { session=resolveSession(location.href); history.replaceState(null,'',session.href); }
@@ -45,8 +46,50 @@ const bc = window.BroadcastChannel ? new BroadcastChannel(keys.channel) : null;
 let standardSlides=[], teamSlides=[], sponsorFiles=[], sponsorIndex=0;
 let sponsorTimer=null, sponsorVersion=0, sponsorSignature='', standardLoad=null;
 const sponsorImages=isD?createSponsorImagePlayer([$('sponsor-image'),$('sponsor-image-next')]):null;
+let roster=[],rosterSource='',rosterGame=null,rosterRequest=0,pendingGoal=null;
+function rosterStatus(text){$('roster-status').textContent=text;}
+function sendGoal(scorer=null){
+ const pending=pendingGoal;pendingGoal=null;$('scorer-panel').hidden=true;
+ if(!pending||pending.game!==S.gameKey||S.to||S.ph===1||S.ph===4)return;
+ const msg=envelope({goalEvent:{id:crypto.randomUUID(),at:Date.now(),scorer:scorer?{name:scorer.name,number:scorer.number}:null}});
+ try{bc?.postMessage(msg);}catch{}try{if(dw&&!dw.closed)dw.postMessage(msg,location.origin);}catch{}
+}
+function chooseGoal(){
+ if(pendingGoal)sendGoal();
+ pendingGoal={game:S.gameKey};
+ if(!roster.length||!S.ownSide){sendGoal();return;}
+ const list=$('scorer-list');list.replaceChildren();
+ for(const player of roster){const b=document.createElement('button');b.type='button';b.textContent=(player.number===null?'':('#'+player.number+' · '))+player.name;b.onclick=()=>sendGoal(player);list.append(b);}
+ $('scorer-panel').hidden=false;
+}
+async function loadTeamRoster(){
+ const game=S.gameKey,team=S.ownTeamId,request=++rosterRequest;
+ roster=[];rosterSource='';rosterGame=game;pendingGoal=null;$('scorer-panel').hidden=true;
+ $('fetch-match-roster').disabled=!S.matchId;
+ rosterStatus(team?'Mannschaftskader wird geladen …':'Kein SG-Team ausgewählt');
+ if(!team)return;
+ try{const r=await fetch(new URL('./data/scoreboard-rosters.json',location.href),{signal:AbortSignal.timeout(6000)});if(!r.ok)throw Error('Kader fehlt');const rows=rosterForTeam(await r.json(),team);
+ if(request!==rosterRequest||S.gameKey!==game)return;roster=rows;rosterSource='team';rosterStatus(rows.length?'Mannschaftskader · '+rows.length+' Spieler':'Kein Mannschaftskader verfügbar');}
+ catch{if(request===rosterRequest)rosterStatus('Mannschaftskader nicht verfügbar');}
+}
+async function fetchMatchRoster(){
+ const game=S.gameKey,match=S.matchId,team=S.ownTeamId,request=++rosterRequest;
+ if(!match||!team)return;
+ const button=$('fetch-match-roster');button.disabled=true;
+ rosterStatus('Spielkader wird abgerufen …');
+ try{
+ const cfg=await fetch(new URL('./data/scoreboard-roster-api.json',location.href),{cache:'no-store',signal:AbortSignal.timeout(5000)});if(!cfg.ok)throw Error('Live-Dienst nicht eingerichtet');
+ const {baseUrl}=await cfg.json();const url=new URL(baseUrl);if(url.protocol!=='https:')throw Error('Invalid API');
+ if(!url.pathname.endsWith('/'))url.pathname+='/';
+ const response=await fetch(new URL('rosters/matches/'+encodeURIComponent(match),url),{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(8000)});
+ if(!response.ok)throw Error('Spielkader nicht verfügbar');
+ const rows=validateMatchRoster(await response.json(),match,team);
+ if(request!==rosterRequest||S.gameKey!==game)return;roster=rows;rosterSource='match';rosterStatus('Spielkader · '+rows.length+' Spieler');
+ }catch{if(request===rosterRequest)rosterStatus('Spielkader nicht verfügbar · '+(roster.length?(rosterSource==='match'?'bisheriger Spielkader':'Mannschaftskader')+' bleibt aktiv':'Tor ohne Spieler möglich'));}
+ finally{if(request===rosterRequest)button.disabled=false;}
+}
 let sgGoalLogo='';
-const goalAnimation=isD?createGoalAnimation({stage:$('sponsor-stage'),overlay:$('goal-overlay'),logo:$('goal-logo')}):null;
+const goalAnimation=isD?createGoalAnimation({stage:$('sponsor-stage'),overlay:$('goal-overlay'),logo:$('goal-logo'),scorer:$('goal-scorer')}):null;
 function playGoal(event){if(isD&&!S.to&&S.ph!==1&&S.ph!==4)goalAnimation.play(event,sgGoalLogo);}
 if(isD)void fetch(new URL('./data/club-logos.json',location.href),{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(m=>{sgGoalLogo=clubLogo(m,'1yrb3n9');}).catch(()=>{});
 function sponsorList(){
@@ -360,7 +403,8 @@ function gl(s, d) {
   S[s].g = n;
   lg((s === 'h' ? S.h.n : S.g.n) + (d > 0 ? ' Tor (' + S.h.g + ':' + S.g.g + ')' : ' Tor korrigiert (−1)'));
   save();
-  if(isHomeGoal(s,d,S.ownSide)&&!S.to&&S.ph!==1&&S.ph!==4){const msg=envelope({goalEvent:{id:crypto.randomUUID(),at:Date.now()}});try{bc?.postMessage(msg);}catch{}try{if(dw&&!dw.closed)dw.postMessage(msg,location.origin);}catch{}}
+  if(isHomeGoal(s,d,S.ownSide)&&!S.to&&S.ph!==1&&S.ph!==4)chooseGoal();
+  else if(d<0&&pendingGoal){pendingGoal=null;$('scorer-panel').hidden=true;}
 }
 function nm(s, v) { S[s].n = v; save(); }
 const logoRevision={h:0,g:0};
@@ -599,7 +643,7 @@ async function confirmNewGame() {
     $('hl').value=half;
     inputs.forEach((input,i)=>{const team=S[input.side];team.n=input.name;team.autoName=input.autoName;team.autoLogo=input.autoLogo;team.l=logos[i];team.hidden=input.hidden;logoRevision[input.side]++;$('n'+input.side).value=team.n;$('logo-status-'+input.side).textContent=logos[i].startsWith('https:')?'Externes Logo – offline nicht garantiert.':'';});
     $('phase-details').open=false;
-    saveLogos();save();sponsorList();closeNewGameModal();
+    saveLogos();save();sponsorList();closeNewGameModal();void loadTeamRoster();
     hnt('Neues Spiel gestartet: '+S.h.n+' vs. '+S.g.n);
   }catch(e){alert(e.message);}
   finally{newGamePending=false;buttons.forEach(el=>el.disabled=false);$('confirm-new-game').disabled=Object.values(modalLogos).some(s=>s.status==='checking');}
@@ -840,6 +884,7 @@ if (isD) {
   addEventListener('online',connection);addEventListener('offline',connection);connection();
   void fetchFixtureSnapshot(new URL('./data/scoreboard-fixtures.json',location.href)).then(({data,cached})=>{$('offline-fixtures').textContent=(cached?'Spielplan lokal (älterer Stand): ':'Spielplan gespeichert: ')+data.generatedAt;},()=>{$('offline-fixtures').textContent='Kein lokaler Spielplan verfügbar; manuelle Spiele möglich.';});
   loadStandardSponsors();
+  $('fetch-match-roster').onclick=fetchMatchRoster;$('scorer-skip').onclick=()=>sendGoal();void loadTeamRoster();
   loadLogos();
   $('phb').innerHTML = PH.map((p, i) => '<button onclick="setPh(' + i + ')">' + p + '</button>').join('');
   $('nh').value = S.h.n;
@@ -854,6 +899,7 @@ if (isD) {
 
   // Tastatur-Shortcuts (nur wenn aktiviert, Modal zu und kein Eingabefeld fokussiert)
   addEventListener('keydown', e => {
+    if(e.key==='Escape'&&pendingGoal){sendGoal();return;}
     if (e.key === 'Escape' && $('ng-modal').classList.contains('open')) {
       closeNewGameModal();
       return;
