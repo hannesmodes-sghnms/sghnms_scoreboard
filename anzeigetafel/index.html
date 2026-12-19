@@ -881,7 +881,7 @@ textarea {
     </details>
 
 <dialog id="operator-dialog" aria-labelledby="operator-title"><h3 id="operator-title"></h3><div id="operator-teams" class="team-pick-grid"><button type="button" class="heim" id="operator-h" onclick="selectOperatorTeam('h')"></button><button type="button" class="gast" id="operator-g" onclick="selectOperatorTeam('g')"></button></div><div id="operator-players" hidden><div id="penalty-list" class="player-list"></div><label for="penalty-number">Rückennummer (optional)</label><input id="penalty-number" inputmode="numeric" maxlength="3" pattern="[0-9]{0,3}" placeholder="Nr."><button type="button" class="g" onclick="confirmOperatorPenalty()">Strafe erfassen</button></div><div class="dialog-actions"><button type="button" onclick="closeOperatorAction()">Abbrechen</button></div></dialog>
-<dialog id="scorer-panel" aria-labelledby="scorer-title"><h3 id="scorer-title">Torschütze auswählen</h3><div id="scorer-list" class="player-list"></div><div class="dialog-actions"><button id="scorer-skip" type="button">Ohne Torschützen</button></div></dialog>    <!-- TASTATUR-SHORTCUTS & HALLENHORN NEBENEINANDER -->
+<dialog id="scorer-panel" aria-labelledby="scorer-title"><h3 id="scorer-title">Torschütze auswählen</h3><p class="sponsor-help">Spielstand ist bereits erfasst. Spieler auswählen oder ohne Torschützen fortfahren.</p><div id="scorer-list" class="player-list"></div><div class="dialog-actions"><button id="scorer-skip" type="button">Ohne Torschützen</button></div></dialog>    <!-- TASTATUR-SHORTCUTS & HALLENHORN NEBENEINANDER -->
     <div class="two">
       <div class="card">
         <div class="card-hdr">
