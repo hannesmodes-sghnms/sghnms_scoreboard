@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "kind": "pilot-candidate",
-  "sourceRevision": "e9c4d0668369bcd90d54febd4e586e3121eefda1",
-  "offlineVersion": "4d37d10ce8e763f1878f64c79736c564689c34c542029104a720cbc7d29497af",
+  "sourceRevision": "d6de1489ce82ad3ae692eacbed0fecfd97f2d67f",
+  "offlineVersion": "9e49e9bff6aa28fbdb7fced230cc0e233c9b64cd48b880b634d759e97ee1af4e",
   "logoSourceCommit": "6a13ec37b59a9399ebbd9d5964dda2b32c720da0",
   "pdfjsVersion": "6.5.438",
   "fontSha256": "bc67cf1c852c6d4ffbb7bc8fb4cd702d293ee49bda3de12c94e3635d80a4d55b",
@@ -1638,8 +1638,8 @@
     },
     {
       "path": "anzeigetafel/offline-worker.js",
-      "bytes": 44103,
-      "sha256": "8c3f5ddae579b9db987d1ff81077bb4031ae9e2653d4e1973464a642bcd17e56"
+      "bytes": 45204,
+      "sha256": "b979fdb2a9efc6b7b2d72ea0cb42ca56359566e8e89ce0a213804a18d16ef6ed"
     },
     {
       "path": "anzeigetafel/data/scoreboard-fixtures.json",
