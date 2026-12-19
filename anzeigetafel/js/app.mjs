@@ -46,10 +46,10 @@ const bc = window.BroadcastChannel ? new BroadcastChannel(keys.channel) : null;
 let standardSlides=[], teamSlides=[], sponsorFiles=[], sponsorIndex=0;
 let sponsorTimer=null, sponsorVersion=0, sponsorSignature='', standardLoad=null;
 const sponsorImages=isD?createSponsorImagePlayer([$('sponsor-image'),$('sponsor-image-next')]):null;
-let roster=[],rosterSource='',rosterGame=null,rosterRequest=0,pendingGoal=null;
+let roster=[],rosterSource='',rosterGame=null,rosterRequest=0,pendingGoal=null,goalTimer=null;
 function rosterStatus(text){$('roster-status').textContent=text;}
 function sendGoal(scorer=null){
- const pending=pendingGoal;pendingGoal=null;$('scorer-panel').hidden=true;
+ clearTimeout(goalTimer);const pending=pendingGoal;pendingGoal=null;$('scorer-panel').hidden=true;
  if(!pending||pending.game!==S.gameKey||S.to||S.ph===1||S.ph===4)return;
  const msg=envelope({goalEvent:{id:crypto.randomUUID(),at:Date.now(),scorer:scorer?{name:scorer.name,number:scorer.number}:null}});
  try{bc?.postMessage(msg);}catch{}try{if(dw&&!dw.closed)dw.postMessage(msg,location.origin);}catch{}
@@ -60,17 +60,18 @@ function chooseGoal(){
  if(!roster.length||!S.ownSide){sendGoal();return;}
  const list=$('scorer-list');list.replaceChildren();
  for(const player of roster){const b=document.createElement('button');b.type='button';b.textContent=(player.number===null?'':('#'+player.number+' · '))+player.name;b.onclick=()=>sendGoal(player);list.append(b);}
- $('scorer-panel').hidden=false;
+ $('scorer-panel').hidden=false;goalTimer=setTimeout(()=>sendGoal(),4000);
 }
 async function loadTeamRoster(){
  const game=S.gameKey,team=S.ownTeamId,request=++rosterRequest;
- roster=[];rosterSource='';rosterGame=game;pendingGoal=null;$('scorer-panel').hidden=true;
- $('fetch-match-roster').disabled=!S.matchId;
+ clearTimeout(goalTimer);roster=[];rosterSource='';rosterGame=game;pendingGoal=null;$('scorer-panel').hidden=true;
+ $('fetch-match-roster').disabled=true;
  rosterStatus(team?'Mannschaftskader wird geladen …':'Kein SG-Team ausgewählt');
  if(!team)return;
  try{const r=await fetch(new URL('./data/scoreboard-rosters.json',location.href),{signal:AbortSignal.timeout(6000)});if(!r.ok)throw Error('Kader fehlt');const rows=rosterForTeam(await r.json(),team);
  if(request!==rosterRequest||S.gameKey!==game)return;roster=rows;rosterSource='team';rosterStatus(rows.length?'Mannschaftskader · '+rows.length+' Spieler':'Kein Mannschaftskader verfügbar');}
  catch{if(request===rosterRequest)rosterStatus('Mannschaftskader nicht verfügbar');}
+ finally{if(request===rosterRequest)$('fetch-match-roster').disabled=!S.matchId;}
 }
 async function fetchMatchRoster(){
  const game=S.gameKey,match=S.matchId,team=S.ownTeamId,request=++rosterRequest;
