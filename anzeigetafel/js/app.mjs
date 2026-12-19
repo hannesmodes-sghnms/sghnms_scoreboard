@@ -348,6 +348,8 @@ function go(r) {
   save();
 }
 
+function openClockSettings(){ $('ti').value=fmt(view().t,0); $('clock-settings-dialog').showModal(); $('ti').focus(); $('ti').select(); }
+
 function setT() {
   A();
   const i = $('ti'), v = i.value.trim();
@@ -939,35 +941,27 @@ if (isD) {
       closeNewGameModal();
       return;
     }
-    if (!S.kbd || $('ng-modal').classList.contains('open') || $('operator-dialog').open || $('scorer-panel').open) return;
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!S.kbd || $('ng-modal').classList.contains('open') || $('operator-dialog').open || $('scorer-panel').open || $('clock-settings-dialog').open) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
     const tag = document.activeElement && document.activeElement.tagName;
     if (/INPUT|TEXTAREA|SELECT/.test(tag)) return;
 
+    if(e.repeat){if(e.code==='Space'||['1','2','z','h','g','s'].includes(e.key.toLowerCase()))e.preventDefault();return;}
     if (e.code === 'Space') {
       e.preventDefault();
       go(!S.run);
     } else if (e.key === '1') {
-      e.preventDefault();
-      gl('h', 1);
+      e.preventDefault();openOperatorAction('goal');
     } else if (e.key === '2') {
-      e.preventDefault();
-      gl('g', 1);
-    } else if (e.key === 'q' || e.key === 'Q') {
-      e.preventDefault();
-      pen('h');
-    } else if (e.key === 'w' || e.key === 'W') {
-      e.preventDefault();
-      pen('g');
-    } else if (e.key === 't' || e.key === 'T') {
-      e.preventDefault();
-      tout('h');
-    } else if (e.key === 'z' || e.key === 'Z') {
-      e.preventDefault();
-      tout('g');
-    } else if (e.key === 'h' || e.key === 'H') {
-      e.preventDefault();
-      test();
+      e.preventDefault();openOperatorAction('minus');
+    } else if (e.key.toLowerCase() === 'z') {
+      e.preventDefault();openOperatorAction('penalty');
+    } else if (e.key.toLowerCase() === 'h') {
+      e.preventDefault();tout('h');
+    } else if (e.key.toLowerCase() === 'g') {
+      e.preventDefault();tout('g');
+    } else if (e.key.toLowerCase() === 's') {
+      e.preventDefault();test();
     }
   });
   addEventListener('keyup', e => {
@@ -988,4 +982,4 @@ if (isD) {
 }
 render();
 
-if(isD){Object.assign(window,{enterDisplayFullscreen,fs});}else{Object.assign(window,{openOperatorAction,selectOperatorTeam,closeOperatorAction,confirmOperatorPenalty,openNewGameModal,openD,go,setT,setH,setPm,pzEnd,nm,gl,tout,pen,logo,nolg,logoUrl,resetTeam,toEnd,toggleKbd,snd2,test,csv,closeNewGameModal,confirmNewGame,setPh,dpen,fs});}
+if(isD){Object.assign(window,{enterDisplayFullscreen,fs});}else{Object.assign(window,{openClockSettings,openOperatorAction,selectOperatorTeam,closeOperatorAction,confirmOperatorPenalty,openNewGameModal,openD,go,setT,setH,setPm,pzEnd,nm,gl,tout,pen,logo,nolg,logoUrl,resetTeam,toEnd,toggleKbd,snd2,test,csv,closeNewGameModal,confirmNewGame,setPh,dpen,fs});}

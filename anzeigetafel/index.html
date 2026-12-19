@@ -657,7 +657,7 @@ textarea {
 /* Sponsorenfläche oben, Anzeigetafel unten – angelehnt an die Vorlage */
 #D { display:none; height:100vh; height:100dvh; padding:0; gap:0; background:#000; overflow:hidden; }
 .disp #D { display:flex; }
-#sponsor-stage { position:relative; height:73%; flex:0 0 73%; overflow:hidden; background:#080a0e; display:flex; align-items:center; justify-content:center; border-bottom:3px solid #a1121b; }
+#sponsor-stage { position:relative; height:73%; flex:0 0 73%; overflow:hidden; background:#080a0e; display:flex; align-items:center; justify-content:center; border-bottom:3px solid #fff; }
 #sponsor-stage img, #sponsor-stage video, #sponsor-stage canvas { display:none; width:100%; height:100%; object-fit:contain; }
 /* Two decoded image layers: the outgoing slide stays fully opaque beneath
    the incoming one. No empty frame or fade through black. */
@@ -802,7 +802,7 @@ textarea {
     <div class="card is-stopped" id="clock-card">
       <div class="card-hdr">
         <h2>Spieluhr</h2>
-        <div id="sig" style="color:var(--muted); font-weight:700; font-size:13px"></div>
+        <div class="row"><div id="sig" style="color:var(--muted); font-weight:700; font-size:13px"></div><button id="clock-settings" type="button" aria-label="Spielzeit einstellen" title="Spielzeit einstellen" onclick="openClockSettings()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM9 3h6l.5 3 2 .9 2.8-1 3 5.2-2.3 2v2l2.3 2-3 5.2-2.8-1-2 .9-.5 3H9l-.5-3-2-.9-2.8 1-3-5.2 2.3-2v-2l-2.3-2 3-5.2 2.8 1 2-.9z" transform="translate(2 0) scale(.83)"/></svg></button></div>
       </div>
 
       <div class="scoreboard-main"><div class="sc" id="sh">0</div><div class="clock-main">
@@ -820,17 +820,17 @@ textarea {
 
       <div id="hint" style="text-align:center; color:var(--yel); font-weight:700; font-size:13px; min-height:18px; margin-bottom:4px"></div>
 
-      <div class="clock-sub">
+      <dialog id="clock-settings-dialog" aria-labelledby="clock-settings-title"><h3 id="clock-settings-title">Spielzeit einstellen</h3><div class="clock-sub">
         <div class="row">
-          <span>Zeit:</span>
+          <label for="ti">Zeit:</label>
           <input id="ti" style="width:110px" inputmode="decimal" placeholder="z.B. 18:34" onkeydown="if(event.key==='Enter')setT()">
           <button onclick="setT()">Setzen</button>
         </div>
         <div class="row">
-          <span>Halbzeit (Min.):</span>
+          <label for="hl">Halbzeit (Min.):</label>
           <input id="hl" type="number" min="1" max="60" value="30" style="width:72px" onchange="setH()">
         </div>
-      </div>
+      </div><div class="dialog-actions"><button type="button" onclick="document.getElementById('clock-settings-dialog').close()">Schließen</button></div></dialog>
     </div>
 
     <!-- TEAM-TIME-OUT (ZENTRIERTE VOLLBREITE-KARTE) -->
@@ -892,13 +892,12 @@ textarea {
         </div>
         <div class="shortcut-bar" id="shortcut-bar">
           <span><span class="kbd">Leertaste</span> Start/Pause</span>
-          <span><span class="kbd">1</span> Tor Heim</span>
-          <span><span class="kbd">2</span> Tor Gast</span>
-          <span><span class="kbd">Q</span> 2-Min Heim</span>
-          <span><span class="kbd">W</span> 2-Min Gast</span>
-          <span><span class="kbd">T</span> TO Heim</span>
-          <span><span class="kbd">Z</span> TO Gast</span>
-          <span><span class="kbd">H</span> Horn</span>
+          <span><span class="kbd">1</span> Tor +</span>
+          <span><span class="kbd">2</span> Tor −</span>
+          <span><span class="kbd">Z</span> 2-Minuten</span>
+          <span><span class="kbd">H</span> Auszeit Heim</span>
+          <span><span class="kbd">G</span> Auszeit Gast</span>
+          <span><span class="kbd">S</span> Horn</span>
         </div>
       </div>
 
@@ -909,7 +908,7 @@ textarea {
         <div class="row">
           <label class="toggle-label"><input type="checkbox" id="sc" onchange="snd2()"> Bedienpult</label>
           <label class="toggle-label"><input type="checkbox" id="sd" onchange="snd2()"> Anzeigetafel</label>
-          <button class="y" onclick="test()" style="min-height:38px; padding:7px 12px; font-size:13px">🔊 Hallenhorn</button>
+          
         </div>
         <div style="color:var(--muted); font-size:12px; margin-top:8px">
           Für Ton auf dem TV einmal ins Anzeige-Fenster klicken.

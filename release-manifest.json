@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "kind": "pilot-candidate",
-  "sourceRevision": "d6de1489ce82ad3ae692eacbed0fecfd97f2d67f",
-  "offlineVersion": "9e49e9bff6aa28fbdb7fced230cc0e233c9b64cd48b880b634d759e97ee1af4e",
+  "sourceRevision": "1f6021080cf02c262c0ac394535529406adaf8c1",
+  "offlineVersion": "950c3eb11c44125f5c7391da76450734792aa99384ee1b44e2307fbf415803c0",
   "logoSourceCommit": "6a13ec37b59a9399ebbd9d5964dda2b32c720da0",
   "pdfjsVersion": "6.5.438",
   "fontSha256": "bc67cf1c852c6d4ffbb7bc8fb4cd702d293ee49bda3de12c94e3635d80a4d55b",
@@ -1578,13 +1578,13 @@
     },
     {
       "path": "anzeigetafel/index.html",
-      "bytes": 42254,
-      "sha256": "3d87a3cfc265b187e06250e030d5bf6c1f4ebb0dc55a9d70f75bc1475257daac"
+      "bytes": 42880,
+      "sha256": "62e844b12a6024c16029587c713f4f853e9db91b32d0617df8b0ce8e68c68568"
     },
     {
       "path": "anzeigetafel/js/app.mjs",
-      "bytes": 47844,
-      "sha256": "d5f98a0487927c07b357c4c358dbcf679e26523e57fed2e5607aefa142a84ad0"
+      "bytes": 48084,
+      "sha256": "186bd082be21bc0a4deac2105b8467adbfbf34eaf8361a82f4138efc86882aca"
     },
     {
       "path": "anzeigetafel/js/goal-animation.mjs",
@@ -1639,7 +1639,7 @@
     {
       "path": "anzeigetafel/offline-worker.js",
       "bytes": 45204,
-      "sha256": "b979fdb2a9efc6b7b2d72ea0cb42ca56359566e8e89ce0a213804a18d16ef6ed"
+      "sha256": "86897e5df46d998d13e96461c1f64ee71425d351770528d34f3c4a5a02a68784"
     },
     {
       "path": "anzeigetafel/data/scoreboard-fixtures.json",
