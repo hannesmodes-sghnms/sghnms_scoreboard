@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "kind": "pilot-candidate",
-  "sourceRevision": "3901d9bf8127b033b0aa462d59d07213b6c52469",
-  "offlineVersion": "5c78d3a52d94c460e26ce7c29692cfb17cfbc347e39f827e3c94961ed5ac301f",
+  "sourceRevision": "63163064ec0392fa4edb6605b0b76b7c550c38d3",
+  "offlineVersion": "a32843a2d0bd2d514af9038410c32ecb1c72f8c463caf2f056fe5a92f596a5e0",
   "logoSourceCommit": "6a13ec37b59a9399ebbd9d5964dda2b32c720da0",
   "pdfjsVersion": "6.5.438",
   "fontSha256": "bc67cf1c852c6d4ffbb7bc8fb4cd702d293ee49bda3de12c94e3635d80a4d55b",
   "fixtures": {
-    "generatedAt": "2026-12-28T02:37:45.532Z",
+    "generatedAt": "2026-12-28T10:12:58.110Z",
     "count": 151
   },
   "files": [
@@ -1574,7 +1574,7 @@
     {
       "path": "anzeigetafel/data/scoreboard-rosters.json",
       "bytes": 23210,
-      "sha256": "3fe9f1fd9a9774723b7b01e97f39f3e08cf36b71d8a6cbde5870acea0ccf8a9e"
+      "sha256": "47de4d7d00321adf3b7c05ebd10d4353a39f23b705822b57add046430b436f53"
     },
     {
       "path": "anzeigetafel/index.html",
@@ -1639,12 +1639,12 @@
     {
       "path": "anzeigetafel/offline-worker.js",
       "bytes": 45204,
-      "sha256": "13d28d30ab8e5a20779376aae7510f9e9cba5e072981f8d0ed66ff6b32926e42"
+      "sha256": "289a47b24bdbcd6cf8c7dfb0e6acda68cff7bda488a8fa2cab78a14f364d8adf"
     },
     {
       "path": "anzeigetafel/data/scoreboard-fixtures.json",
       "bytes": 88974,
-      "sha256": "5884f219b0b3b6c87ae7e2aa47a24364ea08265cb787b017e41a3c5a9c553247"
+      "sha256": "c9edbda5a3698214673609e7babeb45eb46699ee5ce1aee7567baf37fb48b6b5"
     }
   ]
 }
